@@ -325,6 +325,48 @@
       color: var(--text-muted);
     }
 
+    .pred-hero.not-digit {
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.14), rgba(251, 191, 36, 0.06));
+      border-color: rgba(251, 113, 133, 0.5);
+    }
+
+    .pred-digit.not-digit {
+      border-color: var(--rose);
+      color: var(--rose);
+      box-shadow: 0 0 24px rgba(251, 113, 133, 0.25);
+    }
+
+    .prob-row.ood-row.winner .prob-digit,
+    .prob-row.ood-row.winner .prob-pct {
+      color: var(--rose);
+    }
+
+    .prob-row.ood-row.winner .prob-bar-fill {
+      background: linear-gradient(90deg, var(--rose), var(--amber));
+    }
+
+    .threshold-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 8, 14, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .threshold-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      margin-top: 6px;
+    }
+
+    .ood-toggle-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(94, 234, 212, 0.05);
+      border: 1px solid rgba(94, 234, 212, 0.22);
+      margin-bottom: 14px;
+    }
+
     /* Network Topology Canvas & Chart */
     .vis-grid {
       display: grid;
@@ -471,8 +513,18 @@
             <span id="paramCountTag" class="tag">13.002 params</span>
           </div>
 
-          <div class="field-label">Camadas (Entrada fixa 784 = 28×28 · Saída fixa 10)</div>
+          <div class="field-label">Camadas (Entrada fixa 784 = 28×28 · Saída 10 ou 11)</div>
           <div id="archFlow" class="arch-flow"></div>
+
+          <div class="ood-toggle-box">
+            <label class="checkbox-row" style="color:var(--text-primary); font-weight:500;">
+              <input id="detectOodCheck" type="checkbox" checked onchange="onOodToggle()" />
+              11º neurônio: Detectar "Não é número" (∅)
+            </label>
+            <div class="muted" style="font-size:0.74rem; margin-top:4px; padding-left:22px;">
+              Treina uma 11ª classe com rabiscos, formas geométricas, ruído e patches embaralhados.
+            </div>
+          </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
             <button class="btn btn-ghost btn-sm" id="addLayerBtn" onclick="addHiddenLayer()">+ Adicionar Camada</button>
@@ -579,6 +631,22 @@
                 Auto-centralizar dígito (padrão MNIST)
               </label>
 
+              <div class="threshold-box">
+                <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.72rem;">
+                  <span class="muted">Limiar de confiança mínima</span>
+                  <span id="thresholdVal" style="color:var(--gold-bright);">60%</span>
+                </div>
+                <input
+                  id="thresholdSlider"
+                  type="range"
+                  min="30"
+                  max="95"
+                  step="5"
+                  value="60"
+                  oninput="onThresholdChange()"
+                />
+              </div>
+
               <div style="display:flex; gap:10px; width:100%;">
                 <button class="btn btn-primary" style="flex:1;" onclick="evaluateDrawing()">
                   ✦ Avaliar Número
@@ -590,15 +658,15 @@
             </div>
 
             <div>
-              <div class="pred-hero">
+              <div id="predHero" class="pred-hero">
                 <div id="predDigit" class="pred-digit">?</div>
                 <div>
                   <div class="panel-kicker">PREVISÃO DA REDE</div>
                   <div id="predHeadline" style="font-size:1.05rem; font-weight:600; color:var(--text-primary);">
                     Desenhe um dígito à esquerda
                   </div>
-                  <div id="predSub" class="mono muted" style="font-size:0.78rem; margin-top:4px;">
-                    Confiança: — · Épocas treinadas: 0
+                  <div id="predSub" class="mono muted" style="font-size:0.76rem; margin-top:4px;">
+                    Confiança: — · Incerteza (Entropia): —
                   </div>
                 </div>
               </div>
@@ -672,8 +740,29 @@
     // =========================================================================
     // Construtor de Arquitetura
     // =========================================================================
+    function isOodEnabled() {
+      return document.getElementById("detectOodCheck").checked;
+    }
+
+    function getOutputSize() {
+      return isOodEnabled() ? 11 : 10;
+    }
+
+    function onOodToggle() {
+      initProbBars(getOutputSize());
+      renderArchitectureBuilder();
+    }
+
+    function onThresholdChange() {
+      const val = document.getElementById("thresholdSlider").value;
+      document.getElementById("thresholdVal").textContent = `${val}%`;
+      if (backendOnline && hasInk) {
+        evaluateDrawing();
+      }
+    }
+
     function calcParams(hLayers) {
-      const sizes = [784, ...hLayers, 10];
+      const sizes = [784, ...hLayers, getOutputSize()];
       let total = 0;
       for (let i = 0; i < sizes.length - 1; i++) {
         total += sizes[i] * sizes[i + 1] + sizes[i + 1];
@@ -737,8 +826,10 @@
 
       const outNode = document.createElement("div");
       outNode.className = "layer-node fixed";
-      outNode.textContent = "10";
-      outNode.title = "Camada de saída fixa (dígitos 0 a 9)";
+      outNode.textContent = isOodEnabled() ? "11 (0–9 + ∅)" : "10";
+      outNode.title = isOodEnabled()
+        ? "Camada de saída: dígitos 0 a 9 + classe ∅ (Não é número)"
+        : "Camada de saída fixa (dígitos 0 a 9)";
       container.appendChild(outNode);
 
       document.getElementById("addLayerBtn").disabled = hiddenLayers.length >= 6;
@@ -747,7 +838,7 @@
     }
 
     function updateArchMeta() {
-      const sizes = [784, ...hiddenLayers, 10];
+      const sizes = [784, ...hiddenLayers, getOutputSize()];
       const str = sizes.join(" → ");
       document.getElementById("archSummaryText").textContent = str;
       document.getElementById("topoBadge").textContent = sizes.join("→");
@@ -767,17 +858,21 @@
     }
 
     // =========================================================================
-    // Barras de Probabilidade (0-9)
+    // Barras de Probabilidade (0-9 + opcional ∅)
     // =========================================================================
-    function initProbBars() {
+    let currentProbCount = 11;
+
+    function initProbBars(count = 11) {
+      currentProbCount = count;
       const container = document.getElementById("probList");
       container.innerHTML = "";
-      for (let d = 0; d < 10; d++) {
+      for (let d = 0; d < count; d++) {
+        const isOod = d === 10;
         const row = document.createElement("div");
-        row.className = "prob-row";
+        row.className = "prob-row" + (isOod ? " ood-row" : "");
         row.id = `prob-row-${d}`;
         row.innerHTML = `
-          <span class="prob-digit">${d}</span>
+          <span class="prob-digit" title="${isOod ? "Não é um número" : "Dígito " + d}">${isOod ? "∅" : d}</span>
           <div class="prob-bar-bg"><div class="prob-bar-fill" id="prob-fill-${d}"></div></div>
           <span class="prob-pct" id="prob-pct-${d}">0.0%</span>
         `;
@@ -786,11 +881,15 @@
     }
 
     function updateProbBars(probs, winner) {
-      for (let d = 0; d < 10; d++) {
+      if (probs.length !== currentProbCount) {
+        initProbBars(probs.length);
+      }
+      for (let d = 0; d < probs.length; d++) {
         const pct = ((probs[d] || 0) * 100);
         const row = document.getElementById(`prob-row-${d}`);
         const fill = document.getElementById(`prob-fill-${d}`);
         const txt = document.getElementById(`prob-pct-${d}`);
+        if (!row) continue;
         row.classList.toggle("winner", d === winner);
         fill.style.width = `${pct.toFixed(1)}%`;
         txt.textContent = `${pct.toFixed(1)}%`;
@@ -815,9 +914,12 @@
       previewCtx.fillStyle = "#000000";
       previewCtx.fillRect(0, 0, 28, 28);
       hasInk = false;
+      document.getElementById("predHero").classList.remove("not-digit");
+      document.getElementById("predDigit").classList.remove("not-digit");
       document.getElementById("predDigit").textContent = "?";
       document.getElementById("predHeadline").textContent = "Desenhe um dígito à esquerda";
-      updateProbBars(new Array(10).fill(0), -1);
+      document.getElementById("predSub").textContent = "Confiança: — · Incerteza (Entropia): —";
+      updateProbBars(new Array(getOutputSize()).fill(0), -1);
       lastActivations = null;
       drawNetworkTopology();
     }
@@ -936,6 +1038,7 @@
         await apiPost("/api/mnist/train", {
           hidden_layers: hiddenLayers,
           activation: document.getElementById("actSelect").value,
+          detect_non_digit: isOodEnabled(),
           epochs: parseInt(document.getElementById("epochsInput").value, 10) || 6,
           learning_rate: parseFloat(document.getElementById("lrInput").value) || 0.15,
           batch_size: parseInt(document.getElementById("batchInput").value, 10) || 64,
@@ -953,6 +1056,7 @@
         await apiPost("/api/mnist/configure", {
           hidden_layers: hiddenLayers,
           activation: document.getElementById("actSelect").value,
+          detect_non_digit: isOodEnabled(),
         });
         lastActivations = null;
         document.getElementById("samplesGrid").innerHTML = "";
@@ -981,21 +1085,47 @@
         forceAutoCenter !== null
           ? forceAutoCenter
           : document.getElementById("autoCenterCheck").checked;
+      const threshold =
+        (parseInt(document.getElementById("thresholdSlider").value, 10) || 60) / 100;
+
       try {
         const res = await apiPost("/api/mnist/predict", {
           pixels,
           auto_center: autoCenter,
+          confidence_threshold: threshold,
         });
 
         renderPixelsToCanvas(preview28, res.processed_input);
-        document.getElementById("predDigit").textContent = res.prediction;
-        document.getElementById("predHeadline").textContent =
-          `Dígito identificado: ${res.prediction}`;
-        const trainedEp = lastStatus?.model?.trained_epochs ?? 0;
-        document.getElementById("predSub").textContent =
-          `Confiança: ${(res.confidence * 100).toFixed(1)}% · Épocas treinadas: ${trainedEp}`;
+        const hero = document.getElementById("predHero");
+        const badge = document.getElementById("predDigit");
+        const headline = document.getElementById("predHeadline");
+        const sub = document.getElementById("predSub");
+        const entPct = (res.entropy * 100).toFixed(0);
+        const confPct = (res.confidence * 100).toFixed(1);
 
-        updateProbBars(res.probabilities, res.prediction);
+        if (res.is_digit) {
+          hero.classList.remove("not-digit");
+          badge.classList.remove("not-digit");
+          badge.textContent = res.prediction;
+          headline.textContent = `Dígito identificado: ${res.prediction}`;
+          sub.textContent = `Confiança: ${confPct}% · Incerteza (Entropia): ${entPct}%`;
+        } else {
+          hero.classList.add("not-digit");
+          badge.classList.add("not-digit");
+          badge.textContent = "∅";
+          if (res.reason === "empty") {
+            headline.textContent = "Canvas vazio — desenhe algo";
+            sub.textContent = "Pouca tinta detectada na grade 28×28";
+          } else if (res.reason === "non_digit_class") {
+            headline.textContent = "Não parece ser um número (∅)";
+            sub.textContent = `Prob. Não-Número: ${(res.non_digit_prob * 100).toFixed(1)}% · Entropia: ${entPct}%`;
+          } else {
+            headline.textContent = `Incerto / Não é número (< ${Math.round(threshold * 100)}%)`;
+            sub.textContent = `Maior palpite: ${res.raw_prediction} (${confPct}%) · Entropia: ${entPct}%`;
+          }
+        }
+
+        updateProbBars(res.probabilities, res.raw_prediction);
         lastActivations = res;
         drawNetworkTopology();
       } catch (err) {
@@ -1010,8 +1140,12 @@
       btn.textContent = "Avaliando 10k...";
       try {
         const res = await apiPost("/api/mnist/test", { sample_count: 12 });
+        const oodStr =
+          res.ood_acc !== null && res.ood_acc !== undefined
+            ? ` · Rejeição ∅: ${res.ood_acc.toFixed(1)}%`
+            : "";
         document.getElementById("officialAccTag").textContent =
-          `${res.test_acc.toFixed(2)}% em ${res.test_size.toLocaleString("pt-BR")}`;
+          `MNIST: ${res.test_acc.toFixed(2)}%${oodStr}`;
 
         const grid = document.getElementById("samplesGrid");
         grid.innerHTML = "";
@@ -1028,11 +1162,10 @@
 
           const meta = document.createElement("div");
           meta.className = "sample-meta";
-          meta.innerHTML = `Real: ${s.label}<br>Pred: <strong>${s.prediction}</strong>`;
+          meta.innerHTML = `Real: ${s.label_text}<br>Pred: <strong>${s.prediction_text}</strong>`;
           card.appendChild(meta);
 
           card.onclick = () => {
-            // Mostra a amostra no canvas principal e inspeciona
             const tmp = document.createElement("canvas");
             tmp.width = 28;
             tmp.height = 28;
@@ -1146,7 +1279,7 @@
       const sizes =
         lastActivations && lastActivations.layer_sizes
           ? lastActivations.layer_sizes
-          : [784, ...hiddenLayers, 10];
+          : [784, ...hiddenLayers, getOutputSize()];
 
       const numLayers = sizes.length;
       const padX = 52;
@@ -1209,9 +1342,15 @@
           ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
 
           if (isOutput) {
+            const isOodNeuron = nIdx === 10;
             const alpha = Math.max(0.15, act);
-            ctx.fillStyle = `rgba(94, 234, 212, ${alpha.toFixed(2)})`;
-            ctx.strokeStyle = act > 0.35 ? "#5eead4" : "rgba(94, 234, 212, 0.4)";
+            if (isOodNeuron) {
+              ctx.fillStyle = `rgba(251, 113, 133, ${alpha.toFixed(2)})`;
+              ctx.strokeStyle = act > 0.35 ? "#fb7185" : "rgba(251, 113, 133, 0.45)";
+            } else {
+              ctx.fillStyle = `rgba(94, 234, 212, ${alpha.toFixed(2)})`;
+              ctx.strokeStyle = act > 0.35 ? "#5eead4" : "rgba(94, 234, 212, 0.4)";
+            }
           } else if (isInput) {
             ctx.fillStyle = "rgba(212, 168, 83, 0.32)";
             ctx.strokeStyle = "rgba(212, 168, 83, 0.6)";
@@ -1225,10 +1364,13 @@
           ctx.stroke();
 
           if (isOutput) {
-            ctx.fillStyle = act > 0.35 ? "#f3d285" : "#8b95a7";
+            const isOodNeuron = nIdx === 10;
+            ctx.fillStyle = isOodNeuron
+              ? (act > 0.35 ? "#fb7185" : "#a8707a")
+              : (act > 0.35 ? "#f3d285" : "#8b95a7");
             ctx.font = "10px 'JetBrains Mono', monospace";
             ctx.textAlign = "left";
-            ctx.fillText(String(nIdx), pt.x + 11, pt.y + 3.5);
+            ctx.fillText(isOodNeuron ? "∅" : String(nIdx), pt.x + 11, pt.y + 3.5);
           }
         });
 
@@ -1337,7 +1479,7 @@
     // =========================================================================
     // Inicialização
     // =========================================================================
-    initProbBars();
+    initProbBars(getOutputSize());
     clearCanvas();
     renderArchitectureBuilder();
     drawHistoryChart([]);

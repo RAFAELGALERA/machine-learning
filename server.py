@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT_DIR / "01-mnist-3b1b"))
 from mnist_net import (  # noqa: E402
     NeuralNetwork,
     download_mnist,
+    generate_non_digits,
     is_mnist_downloaded,
     load_mnist,
 )
@@ -37,8 +38,12 @@ from mnist_net import (  # noqa: E402
 class MnistLabState:
     def __init__(self) -> None:
         self.lock = threading.Lock()
-        self.model = NeuralNetwork(hidden_layers=[16, 16], activation="relu")
+        self.model = NeuralNetwork(
+            hidden_layers=[16, 16], activation="relu", detect_non_digit=True
+        )
         self.dataset: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None = None
+        self.ood_train: tuple[np.ndarray, np.ndarray] | None = None
+        self.ood_test: tuple[np.ndarray, np.ndarray] | None = None
         self.status = "idle"  # idle | downloading | training | error
         self.message = "Pronto. Configure a arquitetura e inicie o treino."
         self.target_epochs = 0
@@ -53,6 +58,10 @@ class MnistLabState:
         if len(self.logs) > 80:
             self.logs = self.logs[-80:]
         self.message = msg
+
+    def _log_threadsafe(self, msg: str) -> None:
+        with self.lock:
+            self._log(msg)
 
     def ensure_dataset(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         if self.dataset is not None:
@@ -69,9 +78,16 @@ class MnistLabState:
             )
         return data
 
-    def _log_threadsafe(self, msg: str) -> None:
-        with self.lock:
-            self._log(msg)
+    def ensure_ood_data(
+        self, x_train: np.ndarray, x_test: np.ndarray
+    ) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
+        if self.ood_train is None or self.ood_test is None:
+            self._log_threadsafe(
+                "Gerando exemplos sintéticos de Não-Números (rabiscos, formas, ruído, patches)..."
+            )
+            self.ood_train = generate_non_digits(8000, reference_digits=x_train, seed=42)
+            self.ood_test = generate_non_digits(1000, reference_digits=x_test, seed=99)
+        return self.ood_train, self.ood_test
 
     def get_status(self) -> dict[str, Any]:
         with self.lock:
@@ -87,19 +103,29 @@ class MnistLabState:
                 "logs": self.logs[-25:],
             }
 
-    def configure(self, hidden_layers: list[int], activation: str) -> dict[str, Any]:
+    def configure(
+        self,
+        hidden_layers: list[int],
+        activation: str,
+        detect_non_digit: bool = True,
+    ) -> dict[str, Any]:
         clean_layers = _validate_hidden_layers(hidden_layers)
         with self.lock:
             if self.status in ("training", "downloading"):
                 raise RuntimeError("Aguarde o processo atual terminar ou clique em Parar.")
-            self.model = NeuralNetwork(hidden_layers=clean_layers, activation=activation)
+            self.model = NeuralNetwork(
+                hidden_layers=clean_layers,
+                activation=activation,
+                detect_non_digit=detect_non_digit,
+            )
             self.last_test_result = None
             self.current_run_epoch = 0
             self.target_epochs = 0
             self.status = "idle"
             arch_str = " → ".join(str(x) for x in self.model.layer_sizes)
+            ood_tag = " + ∅ Não-Número" if detect_non_digit else " (só 0–9)"
             self._log(
-                f"Rede reiniciada: {arch_str} ({self.model.activation.upper()}, "
+                f"Rede reiniciada: {arch_str}{ood_tag} ({self.model.activation.upper()}, "
                 f"{self.model.total_parameters():,} parâmetros)."
             )
             return self.model.summary()
@@ -108,6 +134,7 @@ class MnistLabState:
         self,
         hidden_layers: list[int],
         activation: str,
+        detect_non_digit: bool,
         epochs: int,
         learning_rate: float,
         batch_size: int,
@@ -125,10 +152,13 @@ class MnistLabState:
                 reset
                 or self.model.hidden_layers != clean_layers
                 or self.model.activation != activation
+                or self.model.detect_non_digit != bool(detect_non_digit)
             )
             if needs_reset:
                 self.model = NeuralNetwork(
-                    hidden_layers=clean_layers, activation=activation
+                    hidden_layers=clean_layers,
+                    activation=activation,
+                    detect_non_digit=bool(detect_non_digit),
                 )
                 self.last_test_result = None
             self.status = "training"
@@ -153,6 +183,17 @@ class MnistLabState:
     ) -> None:
         try:
             x_train, y_train, x_test, y_test = self.ensure_dataset()
+            detect_ood = self.model.detect_non_digit
+            if detect_ood:
+                (x_ood_tr, y_ood_tr), (x_ood_te, y_ood_te) = self.ensure_ood_data(
+                    x_train, x_test
+                )
+                x_tr_use = np.concatenate([x_train, x_ood_tr], axis=0)
+                y_tr_use = np.concatenate([y_train, y_ood_tr], axis=0)
+            else:
+                x_tr_use, y_tr_use = x_train, y_train
+                x_ood_te, y_ood_te = None, None
+
             with self.lock:
                 self.status = "training"
 
@@ -166,23 +207,34 @@ class MnistLabState:
 
                 t0 = time.perf_counter()
                 train_loss = self.model.train_epoch(
-                    x_train, y_train, learning_rate=learning_rate, batch_size=batch_size
+                    x_tr_use, y_tr_use, learning_rate=learning_rate, batch_size=batch_size
                 )
                 test_loss, test_acc = self.model.evaluate(x_test, y_test)
+                ood_acc: float | None = None
+                if detect_ood and x_ood_te is not None and y_ood_te is not None:
+                    _, ood_acc = self.model.evaluate(x_ood_te, y_ood_te)
                 elapsed = time.perf_counter() - t0
 
-                entry = {
+                entry: dict[str, Any] = {
                     "epoch": self.model.trained_epochs,
                     "train_loss": round(train_loss, 4),
                     "test_loss": round(test_loss, 4),
                     "test_acc": round(test_acc * 100.0, 2),
                     "seconds": round(elapsed, 2),
                 }
+                if ood_acc is not None:
+                    entry["ood_acc"] = round(ood_acc * 100.0, 2)
+
                 with self.lock:
                     self.model.history.append(entry)
+                    ood_txt = (
+                        f" | Rejeição ∅: {entry['ood_acc']:.1f}%"
+                        if "ood_acc" in entry
+                        else ""
+                    )
                     self._log(
-                        f"Época {entry['epoch']} concluída em {entry['seconds']}s — "
-                        f"Loss: {entry['train_loss']:.4f} | Acurácia Teste: {entry['test_acc']:.2f}%"
+                        f"Época {entry['epoch']} ({entry['seconds']}s) — "
+                        f"Loss: {entry['train_loss']:.4f} | MNIST: {entry['test_acc']:.2f}%{ood_txt}"
                     )
 
             with self.lock:
@@ -191,7 +243,7 @@ class MnistLabState:
                     self.model.history[-1]["test_acc"] if self.model.history else 0.0
                 )
                 self._log(
-                    f"Treino finalizado! Acurácia no conjunto de teste: {last_acc:.2f}%."
+                    f"Treino finalizado! Acurácia no MNIST: {last_acc:.2f}%."
                 )
         except Exception as exc:
             traceback.print_exc()
@@ -207,47 +259,96 @@ class MnistLabState:
 
     def run_test_suite(self, sample_count: int = 12) -> dict[str, Any]:
         x_train, y_train, x_test, y_test = self.ensure_dataset()
+        detect_ood = self.model.detect_non_digit
+        ood_test = None
+        if detect_ood:
+            _, ood_test = self.ensure_ood_data(x_train, x_test)
+
         with self.lock:
             self.status = "idle" if self.status == "downloading" else self.status
             loss, acc = self.model.evaluate(x_test, y_test)
+            ood_acc: float | None = None
+            if detect_ood and ood_test is not None:
+                _, ood_acc = self.model.evaluate(ood_test[0], ood_test[1])
+
             rng = np.random.default_rng()
-            idxs = rng.choice(len(x_test), size=min(sample_count, len(x_test)), replace=False)
+            digit_samples = sample_count - (2 if detect_ood else 0)
+            idxs = rng.choice(len(x_test), size=min(digit_samples, len(x_test)), replace=False)
             samples = []
             for idx in idxs:
-                res = self.model.predict_single(x_test[idx], auto_center=False)
+                res = self.model.predict_single(
+                    x_test[idx], auto_center=False, confidence_threshold=0.0
+                )
                 samples.append(
                     {
                         "index": int(idx),
                         "label": int(y_test[idx]),
-                        "prediction": res["prediction"],
+                        "label_text": str(int(y_test[idx])),
+                        "prediction": res["raw_prediction"],
+                        "prediction_text": "∅" if res["raw_prediction"] == 10 else str(res["raw_prediction"]),
                         "confidence": res["confidence"],
-                        "correct": int(y_test[idx]) == res["prediction"],
+                        "correct": int(y_test[idx]) == res["raw_prediction"],
                         "pixels": [round(float(v), 3) for v in x_test[idx].tolist()],
                     }
                 )
-            result = {
+
+            if detect_ood and ood_test is not None:
+                ood_idxs = rng.choice(len(ood_test[0]), size=2, replace=False)
+                for idx in ood_idxs:
+                    px = ood_test[0][idx]
+                    res = self.model.predict_single(
+                        px, auto_center=False, confidence_threshold=0.0
+                    )
+                    samples.append(
+                        {
+                            "index": int(idx),
+                            "label": 10,
+                            "label_text": "∅",
+                            "prediction": res["raw_prediction"],
+                            "prediction_text": "∅" if res["raw_prediction"] == 10 else str(res["raw_prediction"]),
+                            "confidence": res["confidence"],
+                            "correct": res["raw_prediction"] == 10,
+                            "pixels": [round(float(v), 3) for v in px.tolist()],
+                        }
+                    )
+
+            result: dict[str, Any] = {
                 "test_size": int(len(x_test)),
                 "test_loss": round(loss, 4),
                 "test_acc": round(acc * 100.0, 2),
+                "ood_acc": round(ood_acc * 100.0, 2) if ood_acc is not None else None,
                 "samples": samples,
             }
             self.last_test_result = {
                 "test_size": result["test_size"],
                 "test_loss": result["test_loss"],
                 "test_acc": result["test_acc"],
+                "ood_acc": result["ood_acc"],
             }
+            ood_msg = (
+                f" | Não-Números rejeitados: {result['ood_acc']:.1f}%"
+                if result["ood_acc"] is not None
+                else ""
+            )
             self._log(
-                f"Avaliação oficial (10.000 imagens): {result['test_acc']:.2f}% de acerto "
-                f"(loss={result['test_loss']:.4f})."
+                f"Avaliação oficial (10.000 MNIST): {result['test_acc']:.2f}%{ood_msg}."
             )
             return result
 
-    def predict(self, pixels: list[float], auto_center: bool = True) -> dict[str, Any]:
+    def predict(
+        self,
+        pixels: list[float],
+        auto_center: bool = True,
+        confidence_threshold: float = 0.60,
+    ) -> dict[str, Any]:
         if len(pixels) != 784:
             raise ValueError(f"Esperados 784 pixels (28x28), recebidos {len(pixels)}.")
+        thr = max(0.0, min(0.99, float(confidence_threshold)))
         with self.lock:
             return self.model.predict_single(
-                np.asarray(pixels, dtype=np.float32), auto_center=auto_center
+                np.asarray(pixels, dtype=np.float32),
+                auto_center=auto_center,
+                confidence_threshold=thr,
             )
 
 
@@ -273,7 +374,6 @@ class ArmilarHandler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(ROOT_DIR), **kwargs)
 
     def log_message(self, format: str, *args: Any) -> None:
-        # Mantém o console limpo (omite logs repetitivos de polling)
         if args and isinstance(args[0], str) and "/api/mnist/status" in args[0]:
             return
         super().log_message(format, *args)
@@ -316,6 +416,7 @@ class ArmilarHandler(SimpleHTTPRequestHandler):
                 summary = STATE.configure(
                     hidden_layers=body.get("hidden_layers", [16, 16]),
                     activation=body.get("activation", "relu"),
+                    detect_non_digit=bool(body.get("detect_non_digit", True)),
                 )
                 self._send_json({"ok": True, "model": summary})
                 return
@@ -324,6 +425,7 @@ class ArmilarHandler(SimpleHTTPRequestHandler):
                 STATE.start_training(
                     hidden_layers=body.get("hidden_layers", [16, 16]),
                     activation=body.get("activation", "relu"),
+                    detect_non_digit=bool(body.get("detect_non_digit", True)),
                     epochs=body.get("epochs", 6),
                     learning_rate=body.get("learning_rate", 0.15),
                     batch_size=body.get("batch_size", 64),
@@ -347,6 +449,7 @@ class ArmilarHandler(SimpleHTTPRequestHandler):
                 res = STATE.predict(
                     pixels=body.get("pixels", []),
                     auto_center=bool(body.get("auto_center", True)),
+                    confidence_threshold=float(body.get("confidence_threshold", 0.60)),
                 )
                 self._send_json({"ok": True, **res})
                 return
