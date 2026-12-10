@@ -455,6 +455,182 @@
     .log-console div:last-child {
       color: var(--gold-bright);
     }
+
+    /* =====================================================================
+       CÓDICE ARMILAR (Seção Didática Expansível em Abas)
+       ===================================================================== */
+    .codex-wrapper {
+      margin-top: 28px;
+    }
+
+    .codex-toggle-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gold-border-strong);
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.14), rgba(15, 20, 32, 0.9));
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-panel);
+    }
+
+    .codex-toggle-bar:hover {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.22), rgba(20, 27, 44, 0.94));
+      box-shadow: var(--shadow-panel), var(--shadow-gold);
+      transform: translateY(-1px);
+    }
+
+    .codex-toggle-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      margin: 2px 0 0;
+    }
+
+    .codex-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--gold-border-strong);
+      background: rgba(6, 8, 14, 0.65);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+
+    .codex-body {
+      display: none;
+      margin-top: 16px;
+      animation: codex-fade 0.25s ease;
+    }
+
+    .codex-body.open {
+      display: block;
+    }
+
+    @keyframes codex-fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .codex-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .codex-tab {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: rgba(6, 8, 14, 0.65);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .codex-tab:hover {
+      border-color: var(--gold-border-strong);
+      color: var(--text-primary);
+    }
+
+    .codex-tab.active {
+      border-color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.24), rgba(94, 234, 212, 0.1));
+      color: var(--gold-bright);
+      box-shadow: var(--shadow-gold);
+    }
+
+    .codex-pane {
+      display: none;
+    }
+
+    .codex-pane.active {
+      display: block;
+    }
+
+    .codex-lead {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin: 0 0 18px;
+      max-width: 82ch;
+    }
+
+    .codex-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .codex-card {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 8, 14, 0.76);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .codex-card h4 {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      margin: 0 0 8px;
+    }
+
+    .codex-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .codex-formula {
+      margin: 12px 0 18px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(8, 12, 22, 0.9);
+      border-left: 3px solid var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--cyan);
+      overflow-x: auto;
+    }
+
+    .codex-try {
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gold-border);
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.1), rgba(94, 234, 212, 0.04));
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    .codex-try strong {
+      color: var(--gold-bright);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
   </style>
 </head>
 <body>
@@ -725,6 +901,226 @@
         </section>
       </div>
     </div>
+
+    <!-- ===================================================================
+         CÓDICE ARMILAR — Guia Didático Oculto por Padrão (5 Abas)
+         =================================================================== -->
+    <section class="codex-wrapper" aria-label="Códice Didático da Rede Neural">
+      <button id="codexToggleBtn" class="codex-toggle-bar" type="button" onclick="toggleCodex()" aria-expanded="false">
+        <div>
+          <div class="panel-kicker">CÓDICE ARMILAR · GUIA INTUITIVO (ESTILO 3BLUE1BROWN)</div>
+          <div class="codex-toggle-title">Entenda cada conceito da Rede Neural passo a passo</div>
+        </div>
+        <span id="codexTogglePill" class="codex-toggle-pill">✦ Abrir Códice Didático</span>
+      </button>
+
+      <div id="codexBody" class="armilar-panel gold-accent codex-body">
+        <div class="codex-tabs" role="tablist">
+          <button class="codex-tab active" role="tab" onclick="selectCodexTab(0, this)">01 · Imagem 28×28</button>
+          <button class="codex-tab" role="tab" onclick="selectCodexTab(1, this)">02 · Camadas &amp; Pesos</button>
+          <button class="codex-tab" role="tab" onclick="selectCodexTab(2, this)">03 · Ativação &amp; Softmax</button>
+          <button class="codex-tab" role="tab" onclick="selectCodexTab(3, this)">04 · Como ela Aprende</button>
+          <button class="codex-tab" role="tab" onclick="selectCodexTab(4, this)">05 · Não-Número (∅) &amp; Entropia</button>
+        </div>
+
+        <!-- ABA 01 -->
+        <div id="codex-pane-0" class="codex-pane active">
+          <p class="codex-lead">
+            Para um computador, um desenho não é "um traço de caneta" — é apenas uma <strong>grade de números</strong>.
+            No dataset público <strong>MNIST</strong>, cada dígito manuscrito tem exatamente 28 pixels de largura por 28 de altura.
+          </p>
+          <div class="codex-cards">
+            <div class="codex-card">
+              <h4>Por que 784 neurônios na entrada?</h4>
+              <p>
+                Porque <strong>28 × 28 = 784</strong>. A rede "estica" a grade 2D em uma fila de 784 valores entre
+                <code>0.0</code> (preto/vazio) e <code>1.0</code> (branco/tinta forte). Cada pixel alimenta um neurônio de entrada.
+              </p>
+            </div>
+            <div class="codex-card">
+              <h4>O que o "Auto-centralizar" faz?</h4>
+              <p>
+                As 70.000 imagens do MNIST foram centralizadas pelo centro de massa da tinta. Se você desenhar um "3" no canto
+                do canvas, os pixels ativados são outros — por isso o botão <em>Auto-centralizar</em> move o seu desenho para o
+                centro antes de enviá-lo à rede, exatamente como no MNIST real.
+              </p>
+            </div>
+          </div>
+          <div class="codex-formula">
+            Desenho (252×252) ──▶ Reduzido para 28×28 ──▶ Centralizado ──▶ Vetor x = [p₁, p₂, ..., p₇₈₄] ∈ [0, 1]
+          </div>
+          <div class="codex-try">
+            <strong>✦ Experimente no estúdio</strong>
+            Desenhe um número bem no cantinho superior esquerdo do canvas. Depois desmarque e marque <em>"Auto-centralizar dígito"</em>
+            e observe o quadradinho <em>"Entrada 28×28"</em> e a confiança da rede mudarem na hora!
+          </div>
+        </div>
+
+        <!-- ABA 02 -->
+        <div id="codex-pane-1" class="codex-pane">
+          <p class="codex-lead">
+            Entre a entrada (784 pixels) e a saída (dígitos 0–9 + ∅), existem as <strong>camadas ocultas</strong>.
+            No vídeo do 3Blue1Brown, ele escolhe duas camadas de 16 neurônios (<code>784 → 16 → 16 → 10</code>), mas aqui você pode testar qualquer formato.
+          </p>
+          <div class="codex-cards">
+            <div class="codex-card">
+              <h4>O que são Pesos (Weights)?</h4>
+              <p>
+                Cada linha ligando dois neurônios tem um número chamado <strong>peso</strong>. Um peso positivo grande significa
+                "se aquele pixel acender, me ajude a acender"; um peso negativo significa "se aquele pixel acender, me apague".
+                Aprender, na prática, é ajustar esses milhares de botões giratórios.
+              </p>
+            </div>
+            <div class="codex-card">
+              <h4>O que é o Viés (Bias)?</h4>
+              <p>
+                É o "nível de exigência" de cada neurônio. Um bias negativo exige que vários pixels certos acendam juntos para
+                o neurônio disparar; um bias positivo deixa o neurônio mais sensível.
+              </p>
+            </div>
+            <div class="codex-card">
+              <h4>Mais neurônios = sempre melhor?</h4>
+              <p>
+                Uma rede maior (ex: <code>64, 32</code> ou <code>128, 64, 32</code>) tem mais <strong>parâmetros</strong> e consegue
+                capturar detalhes mais finos, alcançando ~96–97% no MNIST. Porém, fica mais lenta por época e pode "decorar" o treino
+                se for grande demais.
+              </p>
+            </div>
+          </div>
+          <div class="codex-formula">
+            Para cada camada:  z = (ativação_anterior × Pesos) + Bias   |   Parâmetros = Σ (entrada × saída + saída)
+          </div>
+          <div class="codex-try">
+            <strong>✦ Experimente no estúdio</strong>
+            Compare o preset <code>3b1b (16, 16)</code> (~13 mil parâmetros) com <code>Custom (24, 18)</code> (~19 mil) e
+            <code>Forte (128, 64, 32)</code> (~111 mil). Clique em <em>"Rodar Tudo de Novo"</em> e compare a acurácia no gráfico!
+          </div>
+        </div>
+
+        <!-- ABA 03 -->
+        <div id="codex-pane-2" class="codex-pane">
+          <p class="codex-lead">
+            Depois de multiplicar pelos pesos e somar o bias, cada neurônio passa o resultado por uma <strong>função de ativação</strong>.
+            Sem ela, empilhar várias camadas seria matematicamente igual a ter apenas uma única camada linear!
+          </p>
+          <div class="codex-cards">
+            <div class="codex-card">
+              <h4>ReLU (Rectified Linear Unit)</h4>
+              <p>
+                É a regra mais simples e mais usada em redes modernas: <em>"se o número for negativo, vira zero; se for positivo,
+                mantém igual"</em>. Treina muito mais rápido porque o gradiente não "morre" em valores positivos grandes.
+              </p>
+            </div>
+            <div class="codex-card">
+              <h4>Sigmoid (Clássica do 3b1b)</h4>
+              <p>
+                Esmaga qualquer número para o intervalo suave entre <code>0</code> e <code>1</code> (formato de "S").
+                É ótima para visualizar ativações como "apagado até aceso", mas costuma aprender mais devagar que a ReLU.
+              </p>
+            </div>
+            <div class="codex-card">
+              <h4>Softmax na Camada Final</h4>
+              <p>
+                Na última camada, o <strong>Softmax</strong> pega as pontuações brutas de cada dígito e transforma tudo em
+                probabilidades positivas que <strong>somam exatamente 100%</strong> — é o que você vê nas barras de <code>0</code> a <code>9</code> (e <code>∅</code>).
+              </p>
+            </div>
+          </div>
+          <div class="codex-formula">
+            ReLU(z) = max(0, z)   ·   Sigmoid(z) = 1 / (1 + e⁻ᶻ)   ·   Softmax(zᵢ) = eᶻⁱ / Σ eᶻʲ
+          </div>
+          <div class="codex-try">
+            <strong>✦ Experimente no estúdio</strong>
+            Mantenha <code>16, 16</code> e 6 épocas, troque a Ativação de <strong>ReLU</strong> para <strong>Sigmoid (3b1b)</strong>
+            e clique em <em>"Rodar Tudo de Novo"</em>. Veja a diferença na velocidade com que a curva ciano sobe!
+          </div>
+        </div>
+
+        <!-- ABA 04 -->
+        <div id="codex-pane-3" class="codex-pane">
+          <p class="codex-lead">
+            No início (quando você clica em <em>"Zerar Pesos"</em>), a rede é completamente aleatória e acerta cerca de ~10% no chute.
+            O segredo do aprendizado é repetir um ciclo simples milhares de vezes: <strong>errar, medir o erro e ajustar os pesos</strong>.
+          </p>
+          <div class="codex-cards">
+            <div class="codex-card">
+              <h4>Função de Custo (Loss)</h4>
+              <p>
+                Mede o quão "errada" a rede está. Quanto menor a linha dourada (Loss), mais confiante e certeira a rede está
+                nas respostas corretas. Aqui usamos <em>Cross-Entropy Loss</em>.
+              </p>
+            </div>
+            <div class="codex-card">
+              <h4>Backpropagation &amp; Gradiente</h4>
+              <p>
+                Imagine estar no alto de uma montanha com neblina querendo descer ao vale (menor erro). O <strong>Gradiente</strong>
+                aponta qual direção desce mais rápido; o <strong>Backpropagation</strong> propaga essa informação da saída de volta
+                até a primeira camada para atualizar cada peso.
+              </p>
+            </div>
+            <div class="codex-card">
+              <h4>Épocas, Batch Size e Learning Rate</h4>
+              <p>
+                • <strong>Época:</strong> 1 passada completa pelas 60.000 imagens de treino.<br>
+                • <strong>Batch Size (ex: 64):</strong> quantas imagens a rede olha antes de dar 1 passo de ajuste.<br>
+                • <strong>Learning Rate:</strong> o tamanho do passo. Muito baixo = aprende devagar; muito alto = "pula" o vale e desestabiliza.
+              </p>
+            </div>
+          </div>
+          <div class="codex-formula">
+            Novo Peso = Peso Atual − (Learning Rate × Gradiente do Erro em relação ao Peso)
+          </div>
+          <div class="codex-try">
+            <strong>✦ Experimente no estúdio</strong>
+            Clique em <em>"Zerar Pesos"</em> e desenhe um número antes de treinar — ela vai chutar aleatoriamente.
+            Depois teste treinar com <strong>Learning Rate = 0.01</strong> (lento) vs <strong>0.15</strong> (rápido) vs <strong>1.5</strong> (instável!).
+          </div>
+        </div>
+
+        <!-- ABA 05 -->
+        <div id="codex-pane-4" class="codex-pane">
+          <p class="codex-lead">
+            Uma rede treinada só com os dígitos <code>0–9</code> sofre de um ponto cego famoso: como o Softmax sempre soma 100%,
+            se você desenhar uma carinha feliz ou um quadrado, ela é <strong>obrigada a escolher um dígito</strong>.
+          </p>
+          <div class="codex-cards">
+            <div class="codex-card">
+              <h4>11º Neurônio (Classe ∅ Não-Número)</h4>
+              <p>
+                Quando ativado, o treino mistura 8.000 exemplos sintéticos de "não-números" (rabiscos, formas geométricas,
+                ruído, grades, carinhas e blocos embaralhados do MNIST) com rótulo <code>∅</code>. Assim a rede aprende
+                ativamente o que <em>não</em> é um dígito.
+              </p>
+            </div>
+            <div class="codex-card">
+              <h4>Limiar de Confiança</h4>
+              <p>
+                Mesmo que um desenho estranho não acione <code>∅</code>, o slider de <strong>Limiar de confiança mínima</strong>
+                (ex: 60%) funciona como um freio de segurança: se o maior palpite não atingir esse mínimo, a rede prefere dizer
+                <em>"Incerto / Não é número"</em>.
+              </p>
+            </div>
+            <div class="codex-card">
+              <h4>O que é Entropia (Incerteza)?</h4>
+              <p>
+                Mede o quão espalhadas estão as probabilidades. <strong>Entropia ~0%</strong> significa certeza concentrada em
+                1 única classe (ex: 99% no "7"). <strong>Entropia alta (70%+)</strong> significa que a rede está dividida entre
+                várias classes e não tem certeza do que está vendo.
+              </p>
+            </div>
+          </div>
+          <div class="codex-formula">
+            Entropia Normalizada = − Σ (pᵢ · ln pᵢ) / ln(K)   ∈ [0% certeza máxima, 100% dúvida total]
+          </div>
+          <div class="codex-try">
+            <strong>✦ Experimente no estúdio</strong>
+            Com o 11º neurônio ligado e treinado, desenhe um <strong>quadrado</strong>, um <strong>X</strong> ou uma
+            <strong>carinha</strong> e veja o neurônio rosa <code>∅</code> acender na topologia! Depois experimente desligar
+            o 11º neurônio, retreinar e desenhar a mesma coisa para ver a diferença.
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -1474,6 +1870,29 @@
       ctx.fillText("● Acurácia (%)", pad.left + 6, 13);
       ctx.fillStyle = "#d4a853";
       ctx.fillText("--- Loss", pad.left + 112, 13);
+    }
+
+    // =========================================================================
+    // Códice Armilar (Seção Didática Expansível)
+    // =========================================================================
+    function toggleCodex() {
+      const body = document.getElementById("codexBody");
+      const btn = document.getElementById("codexToggleBtn");
+      const pill = document.getElementById("codexTogglePill");
+      const isOpen = body.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+      pill.textContent = isOpen ? "✕ Recolher Códice" : "✦ Abrir Códice Didático";
+      if (isOpen) {
+        body.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function selectCodexTab(index, tabBtn) {
+      document.querySelectorAll(".codex-tab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".codex-pane").forEach((p) => p.classList.remove("active"));
+      tabBtn.classList.add("active");
+      const pane = document.getElementById(`codex-pane-${index}`);
+      if (pane) pane.classList.add("active");
     }
 
     // =========================================================================
