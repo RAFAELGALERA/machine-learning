@@ -631,6 +631,83 @@
       display: block;
       margin-bottom: 4px;
     }
+
+    /* Diagramas Didáticos SVG + Exemplos Visuais */
+    .codex-diagram-box {
+      margin: 16px 0 20px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(5, 7, 13, 0.92);
+      border: 1px solid var(--gold-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .codex-diagram-box svg {
+      width: 100%;
+      max-width: 780px;
+      height: auto;
+      display: block;
+    }
+
+    .codex-diagram-caption {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .codex-def-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .codex-def {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 11, 19, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--gold-border-strong);
+    }
+
+    .codex-def .def-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .codex-def h4 {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      letter-spacing: 0.05em;
+      color: var(--gold-bright);
+      margin: 0 0 8px;
+    }
+
+    .codex-def p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .codex-def .analogy {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(212, 168, 83, 0.08);
+      border-left: 2px solid var(--gold);
+      font-size: 0.81rem;
+      color: var(--text-primary);
+    }
   </style>
 </head>
 <body>
@@ -923,200 +1000,522 @@
           <button class="codex-tab" role="tab" onclick="selectCodexTab(4, this)">05 · Não-Número (∅) &amp; Entropia</button>
         </div>
 
-        <!-- ABA 01 -->
+        <!-- ABA 01: DO DESENHO AOS NÚMEROS -->
         <div id="codex-pane-0" class="codex-pane active">
           <p class="codex-lead">
-            Para um computador, um desenho não é "um traço de caneta" — é apenas uma <strong>grade de números</strong>.
-            No dataset público <strong>MNIST</strong>, cada dígito manuscrito tem exatamente 28 pixels de largura por 28 de altura.
+            Antes de qualquer "inteligência", precisamos responder uma pergunta básica:
+            <strong>como um computador enxerga um desenho?</strong> Ele não vê linhas nem curvas — ele só enxerga uma
+            tabela de números representando o brilho de cada quadradinho (pixel).
           </p>
-          <div class="codex-cards">
-            <div class="codex-card">
-              <h4>Por que 784 neurônios na entrada?</h4>
-              <p>
-                Porque <strong>28 × 28 = 784</strong>. A rede "estica" a grade 2D em uma fila de 784 valores entre
-                <code>0.0</code> (preto/vazio) e <code>1.0</code> (branco/tinta forte). Cada pixel alimenta um neurônio de entrada.
-              </p>
-            </div>
-            <div class="codex-card">
-              <h4>O que o "Auto-centralizar" faz?</h4>
-              <p>
-                As 70.000 imagens do MNIST foram centralizadas pelo centro de massa da tinta. Se você desenhar um "3" no canto
-                do canvas, os pixels ativados são outros — por isso o botão <em>Auto-centralizar</em> move o seu desenho para o
-                centro antes de enviá-lo à rede, exatamente como no MNIST real.
-              </p>
+
+          <div class="codex-diagram-box">
+            <svg viewBox="0 0 760 215" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Título 1 -->
+              <text x="115" y="18" fill="#f3d285" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">1. Grade 28×28 (ex: zoom de um "7")</text>
+              <!-- Grade 7x7 ilustrando um 7 -->
+              <g transform="translate(38, 30)">
+                <!-- fundo da grade -->
+                <rect x="0" y="0" width="154" height="154" rx="6" fill="#06080e" stroke="rgba(212,168,83,0.45)" stroke-width="1.2"/>
+                <!-- linha 1 do 7 -->
+                <rect x="22" y="22" width="22" height="22" fill="rgba(255,255,255,0.85)" stroke="#1b2234"/>
+                <rect x="44" y="22" width="22" height="22" fill="rgba(255,255,255,0.95)" stroke="#1b2234"/>
+                <rect x="66" y="22" width="22" height="22" fill="rgba(255,255,255,1.0)" stroke="#1b2234"/>
+                <rect x="88" y="22" width="22" height="22" fill="rgba(255,255,255,0.95)" stroke="#1b2234"/>
+                <rect x="110" y="22" width="22" height="22" fill="rgba(255,255,255,0.9)" stroke="#1b2234"/>
+                <!-- diagonal do 7 -->
+                <rect x="88" y="44" width="22" height="22" fill="rgba(255,255,255,0.9)" stroke="#1b2234"/>
+                <rect x="66" y="66" width="22" height="22" fill="rgba(255,255,255,0.95)" stroke="#1b2234"/>
+                <rect x="66" y="88" width="22" height="22" fill="rgba(255,255,255,0.8)" stroke="#1b2234"/>
+                <rect x="44" y="110" width="22" height="22" fill="rgba(255,255,255,0.9)" stroke="#1b2234"/>
+                <!-- valores dentro de alguns pixels -->
+                <text x="11" y="15" fill="#657085" font-family="JetBrains Mono" font-size="8" text-anchor="middle">0.0</text>
+                <text x="33" y="36" fill="#06080e" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">0.8</text>
+                <text x="77" y="36" fill="#06080e" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">1.0</text>
+                <text x="77" y="80" fill="#06080e" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">0.9</text>
+                <text x="121" y="125" fill="#657085" font-family="JetBrains Mono" font-size="8" text-anchor="middle">0.0</text>
+                <!-- linhas de grade sutis -->
+                <path d="M22 0V154 M44 0V154 M66 0V154 M88 0V154 M110 0V154 M132 0V154 M0 22H154 M0 44H154 M0 66H154 M0 88H154 M0 110H154 M0 132H154" stroke="rgba(212,168,83,0.18)" stroke-width="0.8"/>
+              </g>
+              <text x="115" y="202" fill="#9aa4b5" font-family="JetBrains Mono" font-size="10" text-anchor="middle">0.0 = preto · 1.0 = branco</text>
+
+              <!-- Seta 1 -> 2 -->
+              <path d="M210 107 H278" stroke="#d4a853" stroke-width="2" stroke-dasharray="4 3"/>
+              <polygon points="278,101 290,107 278,113" fill="#d4a853"/>
+              <text x="248" y="96" fill="#d4a853" font-family="JetBrains Mono" font-size="10" text-anchor="middle">esticar</text>
+
+              <!-- Bloco 2: Vetor de 784 números -->
+              <text x="415" y="18" fill="#5eead4" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">2. Fila de 784 números (28 × 28)</text>
+              <g transform="translate(306, 32)">
+                <rect x="0" y="0" width="218" height="150" rx="8" fill="#0b101d" stroke="rgba(94,234,212,0.4)" stroke-width="1.2"/>
+                <circle cx="28" cy="24" r="9" fill="#0c1019" stroke="#657085"/><text x="28" y="27" fill="#9aa4b5" font-family="JetBrains Mono" font-size="8" text-anchor="middle">0.0</text>
+                <text x="48" y="28" fill="#9aa4b5" font-family="JetBrains Mono" font-size="10">Pixel 1 (canto vazio)</text>
+
+                <circle cx="28" cy="54" r="9" fill="rgba(255,255,255,0.85)" stroke="#f3d285"/><text x="28" y="57" fill="#06080e" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">0.8</text>
+                <text x="48" y="58" fill="#efeae0" font-family="JetBrains Mono" font-size="10">Pixel 120 (traço do 7)</text>
+
+                <circle cx="28" cy="84" r="9" fill="#ffffff" stroke="#5eead4"/><text x="28" y="87" fill="#06080e" font-family="JetBrains Mono" font-size="8" font-weight="700" text-anchor="middle">1.0</text>
+                <text x="48" y="88" fill="#5eead4" font-family="JetBrains Mono" font-size="10">Pixel 121 (tinta forte)</text>
+
+                <text x="28" y="112" fill="#d4a853" font-family="JetBrains Mono" font-size="12" text-anchor="middle">⋮</text>
+                <text x="48" y="111" fill="#657085" font-family="JetBrains Mono" font-size="10">... + 780 pixels ...</text>
+
+                <circle cx="28" cy="133" r="9" fill="#0c1019" stroke="#657085"/><text x="28" y="136" fill="#9aa4b5" font-family="JetBrains Mono" font-size="8" text-anchor="middle">0.0</text>
+                <text x="48" y="137" fill="#9aa4b5" font-family="JetBrains Mono" font-size="10">Pixel 784 (último)</text>
+              </g>
+
+              <!-- Seta 2 -> 3 -->
+              <path d="M538 107 H582" stroke="#5eead4" stroke-width="2"/>
+              <polygon points="582,101 594,107 582,113" fill="#5eead4"/>
+
+              <!-- Bloco 3: Entra na Rede -->
+              <text x="674" y="18" fill="#f3d285" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">3. Camada de Entrada</text>
+              <rect x="602" y="42" width="144" height="128" rx="10" fill="rgba(212,168,83,0.09)" stroke="#d4a853" stroke-width="1.2"/>
+              <text x="674" y="88" fill="#f3d285" font-family="Cinzel, serif" font-size="22" font-weight="700" text-anchor="middle">784</text>
+              <text x="674" y="110" fill="#efeae0" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">neurônios iniciais</text>
+              <text x="674" y="132" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">1 por cada pixel</text>
+              <text x="674" y="148" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">da grade 28×28</text>
+            </svg>
+            <div class="codex-diagram-caption">
+              A rede não "enxerga" um desenho 2D — ela recebe uma fila de 784 números entre 0.0 (preto) e 1.0 (branco).
             </div>
           </div>
-          <div class="codex-formula">
-            Desenho (252×252) ──▶ Reduzido para 28×28 ──▶ Centralizado ──▶ Vetor x = [p₁, p₂, ..., p₇₈₄] ∈ [0, 1]
+
+          <div class="codex-def-list">
+            <div class="codex-def">
+              <span class="def-tag">Definição 01</span>
+              <h4>O que é o Dataset MNIST?</h4>
+              <p>
+                É uma coleção pública e gratuita de <strong>70.000 fotos minúsculas (28×28)</strong> de números manuscritos
+                por centenas de pessoas diferentes, cada uma com o gabarito certo (<code>0</code> a <code>9</code>).
+                Usamos <strong>60.000 para estudar (treino)</strong> e guardamos <strong>10.000 escondidas para a prova (teste)</strong>.
+              </p>
+              <div class="analogy">
+                <strong>Analogia:</strong> É como um livro com 60 mil exercícios com gabarito para você praticar, e uma prova final de 10 mil questões inéditas.
+              </div>
+            </div>
+            <div class="codex-def">
+              <span class="def-tag">Definição 02</span>
+              <h4>Por que "Auto-centralizar" importa tanto?</h4>
+              <p>
+                Na rede simples (MLP), cada neurônio olha sempre para a <strong>mesma posição fixa</strong> da grade.
+                Se a rede aprendeu que um "1" acende a coluna do meio, e você desenhar um "1" na borda esquerda, os pixels
+                que acendem são outros! Centralizar pelo centro de massa alinha seu desenho ao padrão exato do MNIST.
+              </p>
+              <div class="analogy">
+                <strong>Analogia:</strong> É como colocar o rosto da pessoa dentro da moldura oval da câmera antes de fazer reconhecimento facial.
+              </div>
+            </div>
           </div>
+
           <div class="codex-try">
-            <strong>✦ Experimente no estúdio</strong>
+            <strong>✦ Experimente agora no estúdio</strong>
             Desenhe um número bem no cantinho superior esquerdo do canvas. Depois desmarque e marque <em>"Auto-centralizar dígito"</em>
-            e observe o quadradinho <em>"Entrada 28×28"</em> e a confiança da rede mudarem na hora!
+            e veja no quadradinho <em>"Entrada 28×28"</em> o número pulando pro centro e a confiança disparando!
           </div>
         </div>
 
-        <!-- ABA 02 -->
+        <!-- ABA 02: NEURÔNIOS, PESOS, VIESES E CAMADAS -->
         <div id="codex-pane-1" class="codex-pane">
           <p class="codex-lead">
-            Entre a entrada (784 pixels) e a saída (dígitos 0–9 + ∅), existem as <strong>camadas ocultas</strong>.
-            No vídeo do 3Blue1Brown, ele escolhe duas camadas de 16 neurônios (<code>784 → 16 → 16 → 10</code>), mas aqui você pode testar qualquer formato.
+            Muita gente acha que um "neurônio artificial" é algo mágico. Na verdade, ele é extremamente simples:
+            é apenas <strong>uma caixinha que guarda um único número</strong> — calculado multiplicando as entradas pelos seus pesos e somando um viés.
           </p>
-          <div class="codex-cards">
-            <div class="codex-card">
-              <h4>O que são Pesos (Weights)?</h4>
+
+          <div class="codex-diagram-box">
+            <svg viewBox="0 0 760 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="195" y="18" fill="#f3d285" font-family="JetBrains Mono" font-size="11.5" text-anchor="middle">Zoom dentro de 1 único neurônio</text>
+
+              <!-- 3 entradas -->
+              <circle cx="52" cy="58" r="18" fill="#0d1424" stroke="#5eead4" stroke-width="1.5"/>
+              <text x="52" y="62" fill="#5eead4" font-family="JetBrains Mono" font-size="11" font-weight="600" text-anchor="middle">0.9</text>
+              <text x="52" y="34" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9" text-anchor="middle">pixel A</text>
+
+              <circle cx="52" cy="118" r="18" fill="#0d1424" stroke="#5eead4" stroke-width="1.5"/>
+              <text x="52" y="122" fill="#5eead4" font-family="JetBrains Mono" font-size="11" font-weight="600" text-anchor="middle">0.2</text>
+              <text x="52" y="94" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9" text-anchor="middle">pixel B</text>
+
+              <circle cx="52" cy="178" r="18" fill="#0d1424" stroke="#5eead4" stroke-width="1.5"/>
+              <text x="52" y="182" fill="#5eead4" font-family="JetBrains Mono" font-size="11" font-weight="600" text-anchor="middle">1.0</text>
+              <text x="52" y="154" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9" text-anchor="middle">pixel C</text>
+
+              <!-- Linhas com pesos -->
+              <line x1="70" y1="58" x2="215" y2="112" stroke="#4ade80" stroke-width="2.2"/>
+              <rect x="108" y="64" width="58" height="20" rx="4" fill="#06080e" stroke="#4ade80"/>
+              <text x="137" y="78" fill="#4ade80" font-family="JetBrains Mono" font-size="10" text-anchor="middle">w = +2.0</text>
+
+              <line x1="70" y1="118" x2="215" y2="118" stroke="#fb7185" stroke-width="1.8"/>
+              <rect x="108" y="108" width="58" height="20" rx="4" fill="#06080e" stroke="#fb7185"/>
+              <text x="137" y="122" fill="#fb7185" font-family="JetBrains Mono" font-size="10" text-anchor="middle">w = -1.5</text>
+
+              <line x1="70" y1="178" x2="215" y2="124" stroke="#4ade80" stroke-width="1.5"/>
+              <rect x="108" y="148" width="58" height="20" rx="4" fill="#06080e" stroke="#4ade80"/>
+              <text x="137" y="162" fill="#4ade80" font-family="JetBrains Mono" font-size="10" text-anchor="middle">w = +0.5</text>
+
+              <!-- Neurônio somador -->
+              <circle cx="250" cy="118" r="34" fill="rgba(212,168,83,0.16)" stroke="#f3d285" stroke-width="2"/>
+              <text x="250" y="114" fill="#f3d285" font-family="JetBrains Mono" font-size="10" text-anchor="middle">Σ + bias</text>
+              <text x="250" y="130" fill="#efeae0" font-family="JetBrains Mono" font-size="12" font-weight="700" text-anchor="middle">= +1.0</text>
+
+              <!-- Viés entrando por baixo -->
+              <line x1="250" y1="186" x2="250" y2="154" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <rect x="210" y="186" width="80" height="22" rx="4" fill="#06080e" stroke="#fbbf24"/>
+              <text x="250" y="201" fill="#fbbf24" font-family="JetBrains Mono" font-size="10" text-anchor="middle">bias = -1.0</text>
+
+              <!-- Conta explicada -->
+              <text x="250" y="45" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">(0.9×2) + (0.2×-1.5) + (1×0.5) - 1.0 = +1.0</text>
+
+              <!-- Divisor -->
+              <line x1="392" y1="22" x2="392" y2="205" stroke="rgba(255,255,255,0.1)" stroke-dasharray="4 4"/>
+
+              <!-- Lado direito: Intuição das Camadas (3b1b) -->
+              <text x="576" y="18" fill="#5eead4" font-family="JetBrains Mono" font-size="11.5" text-anchor="middle">Por que empilhar camadas? (Ideia do 3b1b)</text>
+
+              <g transform="translate(415, 42)">
+                <rect x="0" y="0" width="96" height="140" rx="8" fill="#0b101d" stroke="rgba(212,168,83,0.35)"/>
+                <text x="48" y="22" fill="#f3d285" font-family="JetBrains Mono" font-size="10" text-anchor="middle">Camada 1</text>
+                <text x="48" y="40" fill="#9aa4b5" font-family="Inter" font-size="10" text-anchor="middle">Pequenos</text>
+                <text x="48" y="54" fill="#9aa4b5" font-family="Inter" font-size="10" text-anchor="middle">traços/bordas</text>
+                <line x1="24" y1="82" x2="48" y2="82" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+                <line x1="60" y1="74" x2="72" y2="96" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+                <path d="M26 116 Q48 102 68 116" stroke="#5eead4" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </g>
+
+              <path d="M517 112 H534" stroke="#d4a853" stroke-width="1.8"/>
+              <polygon points="534,107 542,112 534,117" fill="#d4a853"/>
+
+              <g transform="translate(546, 42)">
+                <rect x="0" y="0" width="96" height="140" rx="8" fill="#0b101d" stroke="rgba(212,168,83,0.35)"/>
+                <text x="48" y="22" fill="#f3d285" font-family="JetBrains Mono" font-size="10" text-anchor="middle">Camada 2</text>
+                <text x="48" y="40" fill="#9aa4b5" font-family="Inter" font-size="10" text-anchor="middle">Junta em</text>
+                <text x="48" y="54" fill="#9aa4b5" font-family="Inter" font-size="10" text-anchor="middle">laços e hastes</text>
+                <circle cx="48" cy="88" r="14" stroke="#f3d285" stroke-width="3" fill="none"/>
+                <line x1="48" y1="106" x2="48" y2="128" stroke="#f3d285" stroke-width="3" stroke-linecap="round"/>
+              </g>
+
+              <path d="M648 112 H664" stroke="#5eead4" stroke-width="1.8"/>
+              <polygon points="664,107 672,112 664,117" fill="#5eead4"/>
+
+              <g transform="translate(676, 42)">
+                <rect x="0" y="0" width="72" height="140" rx="8" fill="rgba(94,234,212,0.09)" stroke="#5eead4"/>
+                <text x="36" y="22" fill="#5eead4" font-family="JetBrains Mono" font-size="10" text-anchor="middle">Saída</text>
+                <text x="36" y="96" fill="#f3d285" font-family="Cinzel, serif" font-size="38" font-weight="700" text-anchor="middle">9</text>
+                <text x="36" y="124" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9" text-anchor="middle">laço + haste</text>
+              </g>
+            </svg>
+            <div class="codex-diagram-caption">
+              À esquerda: a conta exata que 1 neurônio faz. À direita: como camadas combinam padrões simples em conceitos complexos.
+            </div>
+          </div>
+
+          <div class="codex-def-list">
+            <div class="codex-def">
+              <span class="def-tag">Definição 03</span>
+              <h4>Peso (Weight) = "Botão de Importância"</h4>
               <p>
-                Cada linha ligando dois neurônios tem um número chamado <strong>peso</strong>. Um peso positivo grande significa
-                "se aquele pixel acender, me ajude a acender"; um peso negativo significa "se aquele pixel acender, me apague".
-                Aprender, na prática, é ajustar esses milhares de botões giratórios.
+                Cada linha entre dois neurônios tem um peso. <strong>Peso positivo (+2.0)</strong> diz: <em>"se esse pixel acender, é um ótimo sinal!"</em>.
+                <strong>Peso negativo (-1.5)</strong> diz: <em>"se esse pixel acender, provavelmente NÃO é o padrão que procuro"</em>.
+              </p>
+              <div class="analogy">
+                <strong>Analogia:</strong> Ao decidir se vai chover, "nuvens escuras" tem peso <strong>+3</strong>; "céu azul" tem peso <strong>-3</strong>; "dia da semana" tem peso <strong>0</strong>.
+              </div>
+            </div>
+            <div class="codex-def">
+              <span class="def-tag">Definição 04</span>
+              <h4>Viés (Bias) = "Nível de Exigência"</h4>
+              <p>
+                É um número somado no final da conta do neurônio. Um bias <strong>-5</strong> deixa o neurônio "difícil de convencer"
+                (só acende se a soma dos pesos for bem maior que 5). Um bias positivo deixa ele mais fácil de disparar.
               </p>
             </div>
-            <div class="codex-card">
-              <h4>O que é o Viés (Bias)?</h4>
+            <div class="codex-def">
+              <span class="def-tag">Definição 05</span>
+              <h4>Parâmetros = Total de Botões</h4>
               <p>
-                É o "nível de exigência" de cada neurônio. Um bias negativo exige que vários pixels certos acendam juntos para
-                o neurônio disparar; um bias positivo deixa o neurônio mais sensível.
-              </p>
-            </div>
-            <div class="codex-card">
-              <h4>Mais neurônios = sempre melhor?</h4>
-              <p>
-                Uma rede maior (ex: <code>64, 32</code> ou <code>128, 64, 32</code>) tem mais <strong>parâmetros</strong> e consegue
-                capturar detalhes mais finos, alcançando ~96–97% no MNIST. Porém, fica mais lenta por época e pode "decorar" o treino
-                se for grande demais.
+                Quando o painel diz <code>13.002 params</code> (para <code>784 → 16 → 16 → 10</code>), isso significa que a rede tem
+                exatamente 13.002 números (pesos + vieses) que ela pode girar durante o treino. Mudar para <code>24, 18</code> sobe
+                para ~19.500 botões — mais capacidade de memória, porém mais conta para fazer.
               </p>
             </div>
           </div>
-          <div class="codex-formula">
-            Para cada camada:  z = (ativação_anterior × Pesos) + Bias   |   Parâmetros = Σ (entrada × saída + saída)
-          </div>
+
           <div class="codex-try">
-            <strong>✦ Experimente no estúdio</strong>
-            Compare o preset <code>3b1b (16, 16)</code> (~13 mil parâmetros) com <code>Custom (24, 18)</code> (~19 mil) e
-            <code>Forte (128, 64, 32)</code> (~111 mil). Clique em <em>"Rodar Tudo de Novo"</em> e compare a acurácia no gráfico!
+            <strong>✦ Experimente agora no estúdio</strong>
+            Mude a arquitetura de <code>16, 16</code> para <code>24, 18</code> (ou adicione uma 3ª camada) e observe o contador
+            de <em>params</em> no canto superior direito do painel de configuração mudar instantaneamente!
           </div>
         </div>
 
-        <!-- ABA 03 -->
+        <!-- ABA 03: ATIVAÇÃO (RELU VS SIGMOID) E SOFTMAX -->
         <div id="codex-pane-2" class="codex-pane">
           <p class="codex-lead">
-            Depois de multiplicar pelos pesos e somar o bias, cada neurônio passa o resultado por uma <strong>função de ativação</strong>.
-            Sem ela, empilhar várias camadas seria matematicamente igual a ter apenas uma única camada linear!
+            Depois que o neurônio faz a conta <code>z = Σ(entrada × peso) + bias</code>, o resultado pode ser qualquer número:
+            <code>-14.2</code>, <code>0.3</code> ou <code>+87.5</code>. A <strong>função de ativação</strong> decide como transformar
+            esse número antes de passá-lo para a próxima camada.
           </p>
-          <div class="codex-cards">
-            <div class="codex-card">
-              <h4>ReLU (Rectified Linear Unit)</h4>
+
+          <div class="codex-diagram-box">
+            <svg viewBox="0 0 760 205" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Gráfico 1: ReLU -->
+              <g transform="translate(24, 16)">
+                <text x="145" y="12" fill="#5eead4" font-family="JetBrains Mono" font-size="12" font-weight="600" text-anchor="middle">ReLU(z) = max(0, z)</text>
+                <rect x="10" y="24" width="270" height="145" rx="8" fill="#0b101d" stroke="rgba(94,234,212,0.35)"/>
+                <!-- eixos -->
+                <line x1="25" y1="138" x2="265" y2="138" stroke="#475569" stroke-width="1"/>
+                <line x1="145" y1="36" x2="145" y2="156" stroke="#475569" stroke-width="1"/>
+                <!-- curva ReLU -->
+                <path d="M35 138 L145 138 L250 42" stroke="#5eead4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="145" cy="138" r="4" fill="#f3d285"/>
+                <text x="85" y="128" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">negativo → 0</text>
+                <text x="208" y="64" fill="#5eead4" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">positivo → igual</text>
+                <text x="145" y="182" fill="#9aa4b5" font-family="Inter" font-size="10.5" text-anchor="middle">Simples, rápida e padrão moderno</text>
+              </g>
+
+              <!-- Gráfico 2: Sigmoid -->
+              <g transform="translate(335, 16)">
+                <text x="145" y="12" fill="#f3d285" font-family="JetBrains Mono" font-size="12" font-weight="600" text-anchor="middle">Sigmoid(z) — Clássica 3b1b</text>
+                <rect x="10" y="24" width="270" height="145" rx="8" fill="#0b101d" stroke="rgba(212,168,83,0.35)"/>
+                <!-- linha y=1 tracejada -->
+                <line x1="25" y1="48" x2="265" y2="48" stroke="rgba(212,168,83,0.28)" stroke-dasharray="3 3"/>
+                <text x="20" y="51" fill="#d4a853" font-family="JetBrains Mono" font-size="9">1</text>
+                <!-- eixos -->
+                <line x1="25" y1="144" x2="265" y2="144" stroke="#475569" stroke-width="1"/>
+                <line x1="145" y1="36" x2="145" y2="156" stroke="#475569" stroke-width="1"/>
+                <text x="20" y="147" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9">0</text>
+                <!-- curva S -->
+                <path d="M35 142 C95 142, 115 132, 145 96 C175 60, 195 50, 255 49" stroke="#f3d285" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <circle cx="145" cy="96" r="4" fill="#5eead4"/>
+                <text x="164" y="100" fill="#5eead4" font-family="JetBrains Mono" font-size="9">0.5</text>
+                <text x="145" y="182" fill="#9aa4b5" font-family="Inter" font-size="10.5" text-anchor="middle">Esmaga tudo entre 0 e 1 (aprende mais devagar)</text>
+              </g>
+
+              <!-- Bloco 3: Softmax -->
+              <g transform="translate(636, 16)">
+                <text x="54" y="12" fill="#efeae0" font-family="JetBrains Mono" font-size="11.5" font-weight="600" text-anchor="middle">Softmax</text>
+                <rect x="0" y="24" width="108" height="145" rx="8" fill="rgba(212,168,83,0.08)" stroke="#d4a853"/>
+                <text x="54" y="48" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9" text-anchor="middle">Notas brutas:</text>
+                <text x="54" y="65" fill="#efeae0" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">"3": +4.2</text>
+                <text x="54" y="79" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">"8": +1.1</text>
+                <text x="54" y="93" fill="#657085" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">"0": -2.0</text>
+                <text x="54" y="112" fill="#d4a853" font-family="JetBrains Mono" font-size="12" text-anchor="middle">↓</text>
+                <text x="54" y="131" fill="#5eead4" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle">"3": 95.5%</text>
+                <text x="54" y="145" fill="#9aa4b5" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">"8":  4.3%</text>
+                <text x="54" y="159" fill="#657085" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">"0":  0.2%</text>
+                <text x="54" y="182" fill="#d4a853" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">Soma = 100%</text>
+              </g>
+            </svg>
+            <div class="codex-diagram-caption">
+              ReLU e Sigmoid agem nas camadas ocultas; o Softmax age só na camada final para transformar pontuações em %.
+            </div>
+          </div>
+
+          <div class="codex-def-list">
+            <div class="codex-def">
+              <span class="def-tag">Por que isso é obrigatório?</span>
+              <h4>Sem ativação, a rede não aprende curvas!</h4>
               <p>
-                É a regra mais simples e mais usada em redes modernas: <em>"se o número for negativo, vira zero; se for positivo,
-                mantém igual"</em>. Treina muito mais rápido porque o gradiente não "morre" em valores positivos grandes.
+                Se uma camada só multiplicasse e somasse, empilhar 5 camadas seria matematicamente idêntico a ter 1 camada reta só.
+                A "dobra" da <strong>ReLU</strong> ou o "S" da <strong>Sigmoid</strong> dá flexibilidade para a rede dobrar o espaço
+                e separar desenhos curvos como "3", "8" e "9".
               </p>
             </div>
-            <div class="codex-card">
-              <h4>Sigmoid (Clássica do 3b1b)</h4>
+            <div class="codex-def">
+              <span class="def-tag">Por que ReLU vence a Sigmoid?</span>
+              <h4>O problema da "saturação"</h4>
               <p>
-                Esmaga qualquer número para o intervalo suave entre <code>0</code> e <code>1</code> (formato de "S").
-                É ótima para visualizar ativações como "apagado até aceso", mas costuma aprender mais devagar que a ReLU.
-              </p>
-            </div>
-            <div class="codex-card">
-              <h4>Softmax na Camada Final</h4>
-              <p>
-                Na última camada, o <strong>Softmax</strong> pega as pontuações brutas de cada dígito e transforma tudo em
-                probabilidades positivas que <strong>somam exatamente 100%</strong> — é o que você vê nas barras de <code>0</code> a <code>9</code> (e <code>∅</code>).
+                Note no gráfico da Sigmoid que nas pontas (muito negativo ou muito positivo) a curva fica quase <strong>plana</strong>.
+                Quando a inclinação é quase zero, a rede quase não recebe sinal de como melhorar os pesos. A ReLU não fica plana no lado positivo!
               </p>
             </div>
           </div>
-          <div class="codex-formula">
-            ReLU(z) = max(0, z)   ·   Sigmoid(z) = 1 / (1 + e⁻ᶻ)   ·   Softmax(zᵢ) = eᶻⁱ / Σ eᶻʲ
-          </div>
+
           <div class="codex-try">
-            <strong>✦ Experimente no estúdio</strong>
+            <strong>✦ Experimente agora no estúdio</strong>
             Mantenha <code>16, 16</code> e 6 épocas, troque a Ativação de <strong>ReLU</strong> para <strong>Sigmoid (3b1b)</strong>
-            e clique em <em>"Rodar Tudo de Novo"</em>. Veja a diferença na velocidade com que a curva ciano sobe!
+            e clique em <em>"Rodar Tudo de Novo"</em>. Veja no gráfico como a Sigmoid sobe bem mais devagar nas primeiras épocas!
           </div>
         </div>
 
-        <!-- ABA 04 -->
+        <!-- ABA 04: COMO A REDE APRENDE -->
         <div id="codex-pane-3" class="codex-pane">
           <p class="codex-lead">
-            No início (quando você clica em <em>"Zerar Pesos"</em>), a rede é completamente aleatória e acerta cerca de ~10% no chute.
-            O segredo do aprendizado é repetir um ciclo simples milhares de vezes: <strong>errar, medir o erro e ajustar os pesos</strong>.
+            Quando você cria a rede (ou clica em <em>"Zerar Pesos"</em>), todos os pesos são sorteados aleatoriamente — ela é totalmente "cega"
+            e acerta só ~10% no chute. <strong>Treinar</strong> é ajustar esses pesos passo a passo até o erro cair quase a zero.
           </p>
-          <div class="codex-cards">
-            <div class="codex-card">
-              <h4>Função de Custo (Loss)</h4>
-              <p>
-                Mede o quão "errada" a rede está. Quanto menor a linha dourada (Loss), mais confiante e certeira a rede está
-                nas respostas corretas. Aqui usamos <em>Cross-Entropy Loss</em>.
-              </p>
-            </div>
-            <div class="codex-card">
-              <h4>Backpropagation &amp; Gradiente</h4>
-              <p>
-                Imagine estar no alto de uma montanha com neblina querendo descer ao vale (menor erro). O <strong>Gradiente</strong>
-                aponta qual direção desce mais rápido; o <strong>Backpropagation</strong> propaga essa informação da saída de volta
-                até a primeira camada para atualizar cada peso.
-              </p>
-            </div>
-            <div class="codex-card">
-              <h4>Épocas, Batch Size e Learning Rate</h4>
-              <p>
-                • <strong>Época:</strong> 1 passada completa pelas 60.000 imagens de treino.<br>
-                • <strong>Batch Size (ex: 64):</strong> quantas imagens a rede olha antes de dar 1 passo de ajuste.<br>
-                • <strong>Learning Rate:</strong> o tamanho do passo. Muito baixo = aprende devagar; muito alto = "pula" o vale e desestabiliza.
-              </p>
+
+          <div class="codex-diagram-box">
+            <svg viewBox="0 0 760 205" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="380" y="18" fill="#f3d285" font-family="JetBrains Mono" font-size="12" text-anchor="middle">Analogia do Vale de Erro (Loss) &amp; Tamanho do Passo (Learning Rate)</text>
+
+              <!-- Vale 1: LR muito baixo -->
+              <g transform="translate(20, 32)">
+                <rect x="0" y="0" width="225" height="152" rx="8" fill="#0b101d" stroke="rgba(255,255,255,0.1)"/>
+                <text x="112" y="20" fill="#9aa4b5" font-family="JetBrains Mono" font-size="10.5" text-anchor="middle">LR muito baixo (0.01)</text>
+                <path d="M22 45 Q112 165 202 45" stroke="#647085" stroke-width="2" fill="none"/>
+                <!-- passinhos minúsculos -->
+                <circle cx="42" cy="70" r="4.5" fill="#fbbf24"/>
+                <circle cx="51" cy="79" r="4.5" fill="#fbbf24"/>
+                <circle cx="61" cy="87" r="4.5" fill="#fbbf24"/>
+                <circle cx="71" cy="94" r="4.5" fill="#fbbf24"/>
+                <text x="112" y="138" fill="#9aa4b5" font-family="Inter" font-size="10" text-anchor="middle">Passinhos curtos: demora muito</text>
+              </g>
+
+              <!-- Vale 2: LR ideal -->
+              <g transform="translate(267, 32)">
+                <rect x="0" y="0" width="225" height="152" rx="8" fill="#0b101d" stroke="rgba(94,234,212,0.45)"/>
+                <text x="112" y="20" fill="#5eead4" font-family="JetBrains Mono" font-size="10.5" font-weight="600" text-anchor="middle">LR ideal (0.15)</text>
+                <path d="M22 45 Q112 165 202 45" stroke="#5eead4" stroke-width="2" fill="none"/>
+                <circle cx="42" cy="70" r="5" fill="#5eead4"/>
+                <path d="M46 74 L68 92" stroke="#f3d285" stroke-width="1.5" stroke-dasharray="2 2"/>
+                <circle cx="72" cy="94" r="5" fill="#5eead4"/>
+                <path d="M77 97 L107 104" stroke="#f3d285" stroke-width="1.5" stroke-dasharray="2 2"/>
+                <circle cx="112" cy="105" r="6" fill="#4ade80" stroke="#ffffff" stroke-width="1.2"/>
+                <text x="112" y="138" fill="#4ade80" font-family="Inter" font-size="10" text-anchor="middle">Desce rápido ao fundo (erro mínimo!)</text>
+              </g>
+
+              <!-- Vale 3: LR alto demais -->
+              <g transform="translate(514, 32)">
+                <rect x="0" y="0" width="225" height="152" rx="8" fill="#0b101d" stroke="rgba(251,113,133,0.45)"/>
+                <text x="112" y="20" fill="#fb7185" font-family="JetBrains Mono" font-size="10.5" text-anchor="middle">LR alto demais (1.8)</text>
+                <path d="M22 45 Q112 165 202 45" stroke="#647085" stroke-width="2" fill="none"/>
+                <circle cx="46" cy="74" r="4.5" fill="#fb7185"/>
+                <path d="M50 72 L176 66 L36 56 L190 48" stroke="#fb7185" stroke-width="1.6" stroke-dasharray="3 2" fill="none"/>
+                <circle cx="176" cy="66" r="4.5" fill="#fb7185"/>
+                <circle cx="36" cy="56" r="4.5" fill="#fb7185"/>
+                <circle cx="190" cy="48" r="5" fill="#fb7185"/>
+                <text x="112" y="138" fill="#fb7185" font-family="Inter" font-size="10" text-anchor="middle">Pula o vale e piora o erro!</text>
+              </g>
+            </svg>
+            <div class="codex-diagram-caption">
+              O Gradiente Descendente mede a inclinação da montanha de erro e dá um passo para baixo de tamanho = Learning Rate.
             </div>
           </div>
-          <div class="codex-formula">
-            Novo Peso = Peso Atual − (Learning Rate × Gradiente do Erro em relação ao Peso)
+
+          <div class="codex-def-list">
+            <div class="codex-def">
+              <span class="def-tag">Definição 06</span>
+              <h4>Loss (Função de Custo) = "Nota do Erro"</h4>
+              <p>
+                É um número único que resume o quão mal a rede está indo. Se a imagem era um <code>5</code> e ela chutou <code>5</code>
+                com 98% de certeza, a Loss é quase <code>0.02</code>. Se ela chutou <code>5</code> com 10%, a Loss é enorme (<code>2.30</code>).
+                Treinar = empurrar a linha dourada (Loss) para o chão.
+              </p>
+            </div>
+            <div class="codex-def">
+              <span class="def-tag">Definição 07</span>
+              <h4>Backpropagation = "Dividir a Culpa"</h4>
+              <p>
+                Quando a rede erra uma imagem, o algoritmo de <strong>Backpropagation</strong> caminha de trás para frente
+                (da saída até a primeira camada) calculando exatamente: <em>"se eu aumentar um pouquinho ESTE peso, o erro sobe ou desce?"</em>.
+                E ajusta todos os milhares de pesos de uma vez na direção que reduz o erro.
+              </p>
+            </div>
+            <div class="codex-def">
+              <span class="def-tag">Definição 08</span>
+              <h4>Batch Size vs Época</h4>
+              <p>
+                • <strong>Batch Size (ex: 64):</strong> em vez de ajustar os pesos só depois de ver todas as 60.000 imagens (muito lento),
+                ela olha um pacotinho de 64 imagens e já faz 1 ajuste.<br>
+                • <strong>1 Época:</strong> 1 volta completa nas 60.000 imagens (com batch 64, são <strong>938 ajustes por época</strong>!).
+              </p>
+              <div class="analogy">
+                <strong>Analogia:</strong> Estudar 64 flashcards e conferir o gabarito = 1 Batch. Passar pelo baralho inteiro de 60.000 cartas = 1 Época.
+              </div>
+            </div>
           </div>
+
           <div class="codex-try">
-            <strong>✦ Experimente no estúdio</strong>
-            Clique em <em>"Zerar Pesos"</em> e desenhe um número antes de treinar — ela vai chutar aleatoriamente.
-            Depois teste treinar com <strong>Learning Rate = 0.01</strong> (lento) vs <strong>0.15</strong> (rápido) vs <strong>1.5</strong> (instável!).
+            <strong>✦ Experimente agora no estúdio</strong>
+            Clique em <em>"Zerar Pesos"</em> e desenhe um número antes de treinar — veja ela chutar sem noção nenhuma.
+            Depois teste <strong>Learning Rate = 0.01</strong> (curva lenta) vs <strong>0.15</strong> (sobe acima de 94% rápido!).
           </div>
         </div>
 
-        <!-- ABA 05 -->
+        <!-- ABA 05: NÃO-NÚMERO (∅) & ENTROPIA -->
         <div id="codex-pane-4" class="codex-pane">
           <p class="codex-lead">
-            Uma rede treinada só com os dígitos <code>0–9</code> sofre de um ponto cego famoso: como o Softmax sempre soma 100%,
-            se você desenhar uma carinha feliz ou um quadrado, ela é <strong>obrigada a escolher um dígito</strong>.
+            Uma das maiores armadilhas da IA é a <strong>falsa confiança</strong>: uma rede treinada só com dígitos de <code>0</code> a <code>9</code>
+            não sabe dizer "não sei". Se você desenhar uma casa ou um rabisco, ela vai escolher um número mesmo assim.
           </p>
-          <div class="codex-cards">
-            <div class="codex-card">
+
+          <div class="codex-diagram-box">
+            <svg viewBox="0 0 760 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Lado esquerdo: Entropia Baixa -->
+              <g transform="translate(22, 16)">
+                <rect x="0" y="0" width="340" height="156" rx="8" fill="#0b101d" stroke="rgba(74,222,128,0.4)"/>
+                <text x="170" y="22" fill="#4ade80" font-family="JetBrains Mono" font-size="11.5" font-weight="600" text-anchor="middle">Entropia Baixa (~4%) = Certeza Alta</text>
+                <!-- Barrinhas -->
+                <rect x="28" y="114" width="18" height="4" rx="2" fill="#475569"/>
+                <rect x="56" y="115" width="18" height="3" rx="2" fill="#475569"/>
+                <rect x="84" y="113" width="18" height="5" rx="2" fill="#475569"/>
+                <rect x="112" y="115" width="18" height="3" rx="2" fill="#475569"/>
+                <rect x="140" y="116" width="18" height="2" rx="2" fill="#475569"/>
+                <rect x="168" y="115" width="18" height="3" rx="2" fill="#475569"/>
+                <rect x="196" y="116" width="18" height="2" rx="2" fill="#475569"/>
+                <rect x="224" y="42" width="18" height="76" rx="3" fill="#5eead4"/>
+                <text x="233" y="38" fill="#5eead4" font-family="JetBrains Mono" font-size="9" text-anchor="middle">97%</text>
+                <rect x="252" y="115" width="18" height="3" rx="2" fill="#475569"/>
+                <rect x="280" y="114" width="18" height="4" rx="2" fill="#475569"/>
+                <text x="37" y="132" fill="#657085" font-family="JetBrains Mono" font-size="9" text-anchor="middle">0</text>
+                <text x="233" y="132" fill="#5eead4" font-family="JetBrains Mono" font-size="9.5" font-weight="700" text-anchor="middle">7</text>
+                <text x="289" y="132" fill="#657085" font-family="JetBrains Mono" font-size="9" text-anchor="middle">9</text>
+                <text x="170" y="148" fill="#9aa4b5" font-family="Inter" font-size="10" text-anchor="middle">Toda a probabilidade concentrada em 1 único dígito</text>
+              </g>
+
+              <!-- Lado direito: Entropia Alta -->
+              <g transform="translate(396, 16)">
+                <rect x="0" y="0" width="340" height="156" rx="8" fill="#0b101d" stroke="rgba(251,113,133,0.45)"/>
+                <text x="170" y="22" fill="#fb7185" font-family="JetBrains Mono" font-size="11.5" font-weight="600" text-anchor="middle">Entropia Alta (~92%) = Rede em Dúvida</text>
+                <!-- Barrinhas espalhadas -->
+                <rect x="28" y="96" width="18" height="22" rx="2" fill="#fb7185" opacity="0.7"/>
+                <rect x="56" y="102" width="18" height="16" rx="2" fill="#fb7185" opacity="0.55"/>
+                <rect x="84" y="88" width="18" height="30" rx="2" fill="#fbbf24" opacity="0.85"/>
+                <rect x="112" y="94" width="18" height="24" rx="2" fill="#fb7185" opacity="0.7"/>
+                <rect x="140" y="104" width="18" height="14" rx="2" fill="#fb7185" opacity="0.5"/>
+                <rect x="168" y="98" width="18" height="20" rx="2" fill="#fb7185" opacity="0.65"/>
+                <rect x="196" y="100" width="18" height="18" rx="2" fill="#fb7185" opacity="0.6"/>
+                <rect x="224" y="92" width="18" height="26" rx="2" fill="#fb7185" opacity="0.75"/>
+                <rect x="252" y="90" width="18" height="28" rx="2" fill="#fb7185" opacity="0.8"/>
+                <rect x="280" y="102" width="18" height="16" rx="2" fill="#fb7185" opacity="0.55"/>
+                <text x="93" y="83" fill="#fbbf24" font-family="JetBrains Mono" font-size="9" text-anchor="middle">19%</text>
+                <text x="37" y="132" fill="#657085" font-family="JetBrains Mono" font-size="9" text-anchor="middle">0</text>
+                <text x="93" y="132" fill="#fbbf24" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle">2</text>
+                <text x="289" y="132" fill="#657085" font-family="JetBrains Mono" font-size="9" text-anchor="middle">9</text>
+                <text x="170" y="148" fill="#9aa4b5" font-family="Inter" font-size="10" text-anchor="middle">Probabilidade espalhada → melhor rejeitar como "Incerto"</text>
+              </g>
+            </svg>
+            <div class="codex-diagram-caption">
+              Entropia mede o grau de "bagunça/dúvida" nas probabilidades finais: 0% = certeza absoluta, 100% = chute puro.
+            </div>
+          </div>
+
+          <div class="codex-def-list">
+            <div class="codex-def">
+              <span class="def-tag">Defesa 01</span>
               <h4>11º Neurônio (Classe ∅ Não-Número)</h4>
               <p>
-                Quando ativado, o treino mistura 8.000 exemplos sintéticos de "não-números" (rabiscos, formas geométricas,
-                ruído, grades, carinhas e blocos embaralhados do MNIST) com rótulo <code>∅</code>. Assim a rede aprende
-                ativamente o que <em>não</em> é um dígito.
+                Adicionamos uma 11ª resposta possível: <strong>"Isso não é um número" (∅)</strong>. Durante o treino, criamos
+                8.000 imagens falsas (rabiscos, quadrados, grades, ruído, carinhas e pedaços embaralhados do MNIST) para ensinar
+                a rede a reconhecer o que está fora do universo dos dígitos.
               </p>
             </div>
-            <div class="codex-card">
-              <h4>Limiar de Confiança</h4>
+            <div class="codex-def">
+              <span class="def-tag">Defesa 02</span>
+              <h4>Limiar de Confiança (Slider)</h4>
               <p>
-                Mesmo que um desenho estranho não acione <code>∅</code>, o slider de <strong>Limiar de confiança mínima</strong>
-                (ex: 60%) funciona como um freio de segurança: se o maior palpite não atingir esse mínimo, a rede prefere dizer
-                <em>"Incerto / Não é número"</em>.
+                É uma regra de prudência depois que a rede calcula as porcentagens: se o maior palpite ficar abaixo do limiar
+                (ex: <code>60%</code>), nós bloqueamos a resposta e avisamos <em>"Incerto / Não é número"</em> em vez de exibir um chute fraco.
               </p>
-            </div>
-            <div class="codex-card">
-              <h4>O que é Entropia (Incerteza)?</h4>
-              <p>
-                Mede o quão espalhadas estão as probabilidades. <strong>Entropia ~0%</strong> significa certeza concentrada em
-                1 única classe (ex: 99% no "7"). <strong>Entropia alta (70%+)</strong> significa que a rede está dividida entre
-                várias classes e não tem certeza do que está vendo.
-              </p>
+              <div class="analogy">
+                <strong>Analogia:</strong> É como um médico pedir mais exames quando não tem certeza suficiente para dar o diagnóstico.
+              </div>
             </div>
           </div>
-          <div class="codex-formula">
-            Entropia Normalizada = − Σ (pᵢ · ln pᵢ) / ln(K)   ∈ [0% certeza máxima, 100% dúvida total]
-          </div>
+
           <div class="codex-try">
-            <strong>✦ Experimente no estúdio</strong>
+            <strong>✦ Experimente agora no estúdio</strong>
             Com o 11º neurônio ligado e treinado, desenhe um <strong>quadrado</strong>, um <strong>X</strong> ou uma
-            <strong>carinha</strong> e veja o neurônio rosa <code>∅</code> acender na topologia! Depois experimente desligar
-            o 11º neurônio, retreinar e desenhar a mesma coisa para ver a diferença.
+            <strong>carinha feliz</strong> e veja o neurônio rosa <code>∅</code> acender! Depois desmarque o 11º neurônio,
+            clique em <em>"Rodar Tudo de Novo"</em> e desenhe o mesmo quadrado — veja a rede chutando um dígito à força!
           </div>
         </div>
       </div>
