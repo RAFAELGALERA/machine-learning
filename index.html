@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Armilar ML Lab — Observatório de Estudos em IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/armilar.css" />
+  <style>
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      margin-bottom: 28px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    .hero-panel {
+      padding: 34px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 3.2vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: 0.07em;
+      margin: 10px 0 14px;
+      background: linear-gradient(135deg, #fff8e7 0%, #e8c374 55%, #b88b3a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 58ch;
+      margin: 0 0 24px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .armilar-compass-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 26px;
+    }
+
+    .armilar-sphere-svg {
+      width: 210px;
+      height: 210px;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 0 18px rgba(212, 168, 83, 0.25));
+    }
+
+    .armilar-sphere-svg .ring-a {
+      transform-origin: center;
+      animation: spin-cw 36s linear infinite;
+    }
+    .armilar-sphere-svg .ring-b {
+      transform-origin: center;
+      animation: spin-ccw 24s linear infinite;
+    }
+
+    @keyframes spin-cw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spin-ccw {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 34px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading h2 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      letter-spacing: 0.1em;
+      margin: 4px 0 0;
+      color: var(--gold-bright);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .project-card.active-project:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-border-strong);
+      box-shadow: var(--shadow-panel), var(--shadow-gold);
+    }
+
+    .project-card.upcoming {
+      opacity: 0.68;
+      border-style: dashed;
+    }
+
+    .project-index {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gold);
+      letter-spacing: 0.14em;
+    }
+
+    .project-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      margin: 6px 0 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .project-card p {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin: 0;
+    }
+
+    .project-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .telemetry-cell {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 8, 14, 0.65);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .telemetry-cell .val {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .telemetry-cell .lbl {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .guide-box {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .guide-step {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(8, 11, 19, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .guide-step strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .guide-step p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Esfera Armilar de fundo -->
+  <svg class="armilar-orbit-bg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+    <circle cx="200" cy="200" r="185" stroke="#d4a853" stroke-width="0.8" stroke-dasharray="4 6" />
+    <circle cx="200" cy="200" r="145" stroke="#d4a853" stroke-width="0.7" />
+    <ellipse cx="200" cy="200" rx="185" ry="68" stroke="#d4a853" stroke-width="0.7" transform="rotate(-24 200 200)" />
+    <ellipse cx="200" cy="200" rx="185" ry="68" stroke="#5eead4" stroke-width="0.6" transform="rotate(36 200 200)" />
+    <line x1="200" y1="8" x2="200" y2="392" stroke="#d4a853" stroke-width="0.5" stroke-dasharray="2 8" />
+    <line x1="8" y1="200" x2="392" y2="200" stroke="#d4a853" stroke-width="0.5" stroke-dasharray="2 8" />
+  </svg>
+
+  <div class="page-shell">
+    <!-- Topbar -->
+    <header class="armilar-topbar">
+      <a class="brand-lockup" href="index.html">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#f3d285" stroke-width="1.3" />
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" stroke="#d4a853" stroke-width="1.1" transform="rotate(-28 12 12)" />
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" stroke="#5eead4" stroke-width="0.9" transform="rotate(32 12 12)" />
+            <circle cx="12" cy="12" r="2" fill="#f3d285" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ARMILAR ML LAB</div>
+          <div class="brand-sub">LIFE OS EDITION · REDES NEURAIS &amp; IA</div>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <div id="backendPill" class="status-pill">
+          <span class="dot"></span>
+          <span id="backendPillText">VERIFICANDO ENGINE...</span>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/RAFAELGALERA/machine-learning" target="_blank" rel="noopener">
+          GitHub Repo ↗
+        </a>
+        <a class="btn btn-primary btn-sm" href="01-mnist-3b1b/index.html">
+          Abrir Estúdio MNIST →
+        </a>
+      </div>
+    </header>
+
+    <div id="offlineBanner" class="offline-banner">
+      <div>
+        <strong>Modo visualização (sem engine Python conectada):</strong>
+        Para treinar, testar e avaliar desenhos de verdade no backend NumPy, rode no terminal:
+        <code>python server.py</code> e abra <code>http://127.0.0.1:8000</code>.
+      </div>
+      <button class="btn btn-sm" onclick="checkBackend()">Tentar reconectar</button>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero-grid">
+      <div class="armilar-panel gold-accent hero-panel">
+        <div>
+          <div class="panel-kicker">OBSERVATÓRIO DE INTELIGÊNCIA ARTIFICIAL</div>
+          <h1 class="hero-title">Laboratório Interativo de Redes Neurais</h1>
+          <p class="hero-desc">
+            Hub central dos estudos de Machine Learning inspirados na série do <strong>3Blue1Brown</strong>.
+            Cada experimento roda de verdade em <strong>Python + NumPy</strong> — você altera camadas,
+            treina sobre datasets reais, acompanha a função de custo e testa desenhando na tela.
+          </p>
+        </div>
+
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="01-mnist-3b1b/index.html">
+            ✦ Entrar no Projeto 01 — MNIST 28×28
+          </a>
+          <a class="btn btn-ghost" href="#projetos">
+            Explorar experimentos
+          </a>
+        </div>
+      </div>
+
+      <div class="armilar-panel armilar-compass-card">
+        <svg class="armilar-sphere-svg" viewBox="0 0 220 220" fill="none" aria-hidden="true">
+          <circle cx="110" cy="110" r="96" stroke="rgba(212,168,83,0.28)" stroke-width="1" stroke-dasharray="3 5" />
+          <g class="ring-a">
+            <circle cx="110" cy="110" r="80" stroke="#d4a853" stroke-width="1.2" />
+            <ellipse cx="110" cy="110" rx="80" ry="28" stroke="#f3d285" stroke-width="1.1" transform="rotate(-25 110 110)" />
+            <circle cx="190" cy="110" r="3.5" fill="#f3d285" />
+          </g>
+          <g class="ring-b">
+            <ellipse cx="110" cy="110" rx="80" ry="28" stroke="#5eead4" stroke-width="1" transform="rotate(42 110 110)" />
+            <ellipse cx="110" cy="110" rx="56" ry="56" stroke="rgba(212,168,83,0.45)" stroke-width="0.9" stroke-dasharray="6 4" />
+            <circle cx="54" cy="110" r="3" fill="#5eead4" />
+          </g>
+          <circle cx="110" cy="110" r="14" fill="rgba(212,168,83,0.14)" stroke="#f3d285" stroke-width="1.3" />
+          <circle cx="110" cy="110" r="4" fill="#f3d285" />
+        </svg>
+
+        <div class="panel-kicker">TELEMETRIA DO OBSERVATÓRIO</div>
+        <div class="telemetry-strip">
+          <div class="telemetry-cell">
+            <div class="val" id="telProjects">01</div>
+            <div class="lbl">Ativos</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="val" id="telArch">784→16→16→10</div>
+            <div class="lbl">Rede Atual</div>
+          </div>
+          <div class="telemetry-cell">
+            <div class="val" id="telAcc">—</div>
+            <div class="lbl">Acurácia</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projetos -->
+    <div id="projetos" class="section-heading">
+      <div>
+        <div class="panel-kicker">CATÁLOGO DE EXPERIMENTOS</div>
+        <h2>Projetos de Teste</h2>
+      </div>
+      <span class="tag subtle">Pasta raiz: machine-learning/</span>
+    </div>
+
+    <section class="projects-grid">
+      <!-- Projeto 01 -->
+      <article class="armilar-panel gold-accent project-card active-project">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="project-index">PROJETO 01 · 3BLUE1BROWN</span>
+            <span class="tag cyan">INTERATIVO · AO VIVO</span>
+          </div>
+          <h3>Reconhecimento de Dígitos MNIST (28×28)</h3>
+          <p>
+            Rede neural construída do zero em NumPy sobre as 70.000 imagens reais do MNIST.
+            Altere a arquitetura livremente (ex: <code>784 → 16 → 16 → 10</code> ou
+            <code>784 → 24 → 18 → 10</code>), treine em tempo real, avalie nos 10.000 testes
+            e desenhe seus próprios números para a rede classificar.
+          </p>
+          <div class="project-meta">
+            <span class="tag">NumPy do Zero</span>
+            <span class="tag subtle">Backpropagation</span>
+            <span class="tag subtle">Canvas 28×28</span>
+            <span class="tag subtle">Arquitetura Editável</span>
+          </div>
+        </div>
+
+        <div class="project-footer">
+          <span class="mono muted" style="font-size:0.76rem;">01-mnist-3b1b/index.html</span>
+          <a class="btn btn-primary btn-sm" href="01-mnist-3b1b/index.html">
+            Abrir Estúdio →
+          </a>
+        </div>
+      </article>
+
+      <!-- Projeto 02 (Roadmap) -->
+      <article class="armilar-panel project-card upcoming">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="project-index">PROJETO 02 · PRÓXIMO</span>
+            <span class="tag subtle">EM BREVE</span>
+          </div>
+          <h3>Visualizador de Gradiente Descendente 2D/3D</h3>
+          <p>
+            Exploração visual da superfície de custo, mínimos locais, taxa de aprendizado
+            (learning rate) e momentum passo a passo.
+          </p>
+          <div class="project-meta">
+            <span class="tag subtle">Otimização</span>
+            <span class="tag subtle">Loss Landscape</span>
+          </div>
+        </div>
+
+        <div class="project-footer">
+          <span class="mono muted" style="font-size:0.76rem;">02-gradient-descent/</span>
+          <button class="btn btn-ghost btn-sm" disabled>Planejado</button>
+        </div>
+      </article>
+
+      <!-- Projeto 03 (Roadmap) -->
+      <article class="armilar-panel project-card upcoming">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="project-index">PROJETO 03 · PRÓXIMO</span>
+            <span class="tag subtle">EM BREVE</span>
+          </div>
+          <h3>Redes Convolucionais (CNN) &amp; Filtros Visuais</h3>
+          <p>
+            Evolução da rede densa para kernels de convolução, detectores de bordas e
+            mapas de ativação em imagens.
+          </p>
+          <div class="project-meta">
+            <span class="tag subtle">Visão Computacional</span>
+            <span class="tag subtle">Convoluções</span>
+          </div>
+        </div>
+
+        <div class="project-footer">
+          <span class="mono muted" style="font-size:0.76rem;">03-cnn-filters/</span>
+          <button class="btn btn-ghost btn-sm" disabled>Planejado</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Como executar -->
+    <section class="armilar-panel" style="margin-top:28px;">
+      <div class="panel-header">
+        <div>
+          <div class="panel-kicker">OPERAÇÃO LOCAL</div>
+          <h2 class="panel-title">Como executar o motor de treino real</h2>
+        </div>
+        <span class="tag">Python 3 + NumPy</span>
+      </div>
+      <div class="guide-box">
+        <div class="guide-step">
+          <strong>01 · INICIAR SERVIDOR</strong>
+          <p>No terminal dentro de <code>machine-learning/</code>, execute <code>python server.py</code>.</p>
+        </div>
+        <div class="guide-step">
+          <strong>02 · CONFIGURAR &amp; TREINAR</strong>
+          <p>Escolha as camadas ocultas (ex: <code>24, 18</code>) e clique em <strong>Treinar Rede</strong>. O MNIST é baixado automaticamente.</p>
+        </div>
+        <div class="guide-step">
+          <strong>03 · DESENHAR &amp; TESTAR</strong>
+          <p>Desenhe dígitos no canvas 28×28, observe os neurônios acendendo em tempo real e teste nos 10.000 exemplos reais.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    async function checkBackend() {
+      const pill = document.getElementById("backendPill");
+      const pillText = document.getElementById("backendPillText");
+      const banner = document.getElementById("offlineBanner");
+      const telArch = document.getElementById("telArch");
+      const telAcc = document.getElementById("telAcc");
+
+      try {
+        const resp = await fetch("/api/mnist/status", { cache: "no-store" });
+        if (!resp.ok) throw new Error("offline");
+        const data = await resp.json();
+
+        pill.className = "status-pill " + (data.status === "training" ? "busy" : "online");
+        pillText.textContent =
+          data.status === "training"
+            ? "ENGINE PYTHON: TREINANDO..."
+            : "ENGINE PYTHON: CONECTADA";
+        banner.classList.remove("visible");
+
+        if (data.model && data.model.layer_sizes) {
+          telArch.textContent = data.model.layer_sizes.join("→");
+        }
+        if (data.model && data.model.history && data.model.history.length > 0) {
+          const last = data.model.history[data.model.history.length - 1];
+          telAcc.textContent = last.test_acc.toFixed(1) + "%";
+        } else {
+          telAcc.textContent = "0 épocas";
+        }
+      } catch (err) {
+        pill.className = "status-pill offline";
+        pillText.textContent = "ENGINE OFFLINE";
+        banner.classList.add("visible");
+      }
+    }
+
+    checkBackend();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projeto 01: MNIST 28×28 — Armilar ML Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/armilar.css" />
+  <style>
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Architecture Builder */
+    .arch-flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(6, 8, 14, 0.78);
+      border: 1px solid var(--gold-border);
+      margin-bottom: 14px;
+    }
+
+    .layer-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .layer-node.fixed {
+      border-color: rgba(94, 234, 212, 0.28);
+      color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+
+    .layer-node.hidden {
+      border-color: var(--gold-border-strong);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      padding: 4px 6px 4px 8px;
+    }
+
+    .layer-node input[type="number"] {
+      width: 58px;
+      padding: 3px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(212, 168, 83, 0.35);
+      background: rgba(6, 8, 14, 0.85);
+      color: var(--gold-bright);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      text-align: center;
+      outline: none;
+    }
+
+    .layer-remove-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .layer-remove-btn:hover {
+      color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    .arch-arrow {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: var(--gold-soft);
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .actions-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions-stack .span-2 {
+      grid-column: span 2;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 8, 14, 0.7);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      transition: width 0.3s ease;
+    }
+
+    /* Drawing & Prediction Section */
+    .draw-predict-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .draw-predict-grid { grid-template-columns: 1fr; }
+    }
+
+    .canvas-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .draw-frame {
+      position: relative;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--gold-border-strong);
+      background: #04060b;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.8), var(--shadow-gold);
+    }
+
+    #drawCanvas {
+      display: block;
+      width: 252px;
+      height: 252px;
+      border-radius: 8px;
+      background: #000000;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .preview-28-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 8, 14, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    #preview28 {
+      width: 56px;
+      height: 56px;
+      image-rendering: pixelated;
+      border: 1px solid var(--gold-border);
+      border-radius: 6px;
+      background: #000;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--gold);
+    }
+
+    /* Prediction Readout */
+    .pred-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(212, 168, 83, 0.12), rgba(94, 234, 212, 0.05));
+      border: 1px solid var(--gold-border);
+      margin-bottom: 16px;
+    }
+
+    .pred-digit {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold-bright);
+      background: rgba(6, 8, 14, 0.85);
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      box-shadow: var(--shadow-gold);
+      flex-shrink: 0;
+    }
+
+    .prob-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prob-row {
+      display: grid;
+      grid-template-columns: 22px 1fr 52px;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .prob-digit {
+      color: var(--text-secondary);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .prob-row.winner .prob-digit,
+    .prob-row.winner .prob-pct {
+      color: var(--gold-bright);
+    }
+
+    .prob-bar-bg {
+      height: 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .prob-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: rgba(154, 164, 181, 0.45);
+      transition: width 0.25s ease;
+    }
+
+    .prob-row.winner .prob-bar-fill {
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+    }
+
+    .prob-pct {
+      text-align: right;
+      color: var(--text-muted);
+    }
+
+    /* Network Topology Canvas & Chart */
+    .vis-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 860px) {
+      .vis-grid { grid-template-columns: 1fr; }
+    }
+
+    #networkCanvas, #chartCanvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 8, 14, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Official Test Samples */
+    .samples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .sample-card {
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 8, 14, 0.78);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sample-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .sample-card.ok {
+      border-color: rgba(74, 222, 128, 0.32);
+    }
+
+    .sample-card.err {
+      border-color: rgba(251, 113, 133, 0.5);
+      background: rgba(251, 113, 133, 0.08);
+    }
+
+    .sample-card canvas {
+      width: 56px;
+      height: 56px;
+      image-rendering: pixelated;
+      border-radius: 4px;
+      display: block;
+      margin: 0 auto 6px;
+      background: #000;
+    }
+
+    .sample-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .sample-card.ok .sample-meta strong { color: var(--emerald); }
+    .sample-card.err .sample-meta strong { color: var(--rose); }
+
+    /* Telemetry Log */
+    .log-console {
+      height: 155px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: #05070c;
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .log-console div:last-child {
+      color: var(--gold-bright);
+    }
+  </style>
+</head>
+<body>
+  <svg class="armilar-orbit-bg" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+    <circle cx="200" cy="200" r="185" stroke="#d4a853" stroke-width="0.8" stroke-dasharray="4 6" />
+    <circle cx="200" cy="200" r="145" stroke="#d4a853" stroke-width="0.7" />
+    <ellipse cx="200" cy="200" rx="185" ry="68" stroke="#d4a853" stroke-width="0.7" transform="rotate(-24 200 200)" />
+    <ellipse cx="200" cy="200" rx="185" ry="68" stroke="#5eead4" stroke-width="0.6" transform="rotate(36 200 200)" />
+  </svg>
+
+  <div class="page-shell">
+    <!-- Topbar -->
+    <header class="armilar-topbar">
+      <a class="brand-lockup" href="../index.html">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#f3d285" stroke-width="1.3" />
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" stroke="#d4a853" stroke-width="1.1" transform="rotate(-28 12 12)" />
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" stroke="#5eead4" stroke-width="0.9" transform="rotate(32 12 12)" />
+            <circle cx="12" cy="12" r="2" fill="#f3d285" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PROJETO 01 · MNIST 28×28</div>
+          <div class="brand-sub">ARMILAR ML LAB · ESTÚDIO INTERATIVO DE REDE NEURAL</div>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <div id="statusPill" class="status-pill">
+          <span class="dot"></span>
+          <span id="statusPillText">CONECTANDO...</span>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="../index.html">← Voltar ao Hub</a>
+      </div>
+    </header>
+
+    <div id="offlineBanner" class="offline-banner">
+      <div>
+        <strong>Engine Python não detectada:</strong>
+        Para executar treino, teste e avaliação real, abra o terminal na pasta <code>machine-learning</code>
+        e rode <code>python server.py</code>, depois acesse <code>http://127.0.0.1:8000/01-mnist-3b1b/index.html</code>.
+      </div>
+      <button class="btn btn-sm" onclick="pollStatus()">Reconectar</button>
+    </div>
+
+    <div class="studio-grid">
+      <!-- COLUNA ESQUERDA: Arquitetura + Controles de Treino + Log -->
+      <div class="stack">
+        <section class="armilar-panel gold-accent">
+          <div class="panel-header">
+            <div>
+              <div class="panel-kicker">ARQUITETURA &amp; HIPERPARÂMETROS</div>
+              <h2 class="panel-title">Configurar Rede Neural</h2>
+            </div>
+            <span id="paramCountTag" class="tag">13.002 params</span>
+          </div>
+
+          <div class="field-label">Camadas (Entrada fixa 784 = 28×28 · Saída fixa 10)</div>
+          <div id="archFlow" class="arch-flow"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+            <button class="btn btn-ghost btn-sm" id="addLayerBtn" onclick="addHiddenLayer()">+ Adicionar Camada</button>
+            <span class="mono muted" style="font-size:0.72rem;" id="archSummaryText">784 → 16 → 16 → 10</span>
+          </div>
+
+          <div class="field-label">Presets rápidos</div>
+          <div class="preset-row">
+            <button class="preset-btn" onclick="applyPreset([16, 16])">3b1b (16, 16)</button>
+            <button class="preset-btn" onclick="applyPreset([24, 18])">Custom (24, 18)</button>
+            <button class="preset-btn" onclick="applyPreset([64, 32])">Média (64, 32)</button>
+            <button class="preset-btn" onclick="applyPreset([128, 64, 32])">Forte (128, 64, 32)</button>
+          </div>
+
+          <div class="params-grid">
+            <div>
+              <label class="field-label" for="epochsInput">Épocas</label>
+              <input id="epochsInput" class="armilar-input" type="number" min="1" max="50" value="6" />
+            </div>
+            <div>
+              <label class="field-label" for="lrInput">Learning Rate</label>
+              <input id="lrInput" class="armilar-input" type="number" min="0.001" max="2" step="0.01" value="0.15" />
+            </div>
+            <div>
+              <label class="field-label" for="batchInput">Batch Size</label>
+              <input id="batchInput" class="armilar-input" type="number" min="8" max="512" step="8" value="64" />
+            </div>
+            <div>
+              <label class="field-label" for="actSelect">Ativação</label>
+              <select id="actSelect" class="armilar-select">
+                <option value="relu" selected>ReLU (rápida)</option>
+                <option value="sigmoid">Sigmoid (3b1b)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions-stack">
+            <button id="trainBtn" class="btn btn-primary span-2" onclick="startTraining(false)">
+              ▶ Treinar Rede (MNIST Real)
+            </button>
+            <button id="restartBtn" class="btn btn-cyan span-2" onclick="startTraining(true)">
+              ↻ Rodar Tudo de Novo (Resetar + Treinar)
+            </button>
+            <button id="resetOnlyBtn" class="btn btn-ghost btn-sm" onclick="resetOnly()">
+              Zerar Pesos
+            </button>
+            <button id="stopBtn" class="btn btn-danger btn-sm" onclick="stopTraining()" disabled>
+              ■ Parar Treino
+            </button>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-header">
+              <span id="progressLabel">Aguardando comando...</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Console de Telemetria -->
+        <section class="armilar-panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-kicker">TELEMETRIA PYTHON / NUMPY</div>
+              <h2 class="panel-title">Log de Execução</h2>
+            </div>
+            <span id="datasetTag" class="tag subtle">MNIST: ...</span>
+          </div>
+          <div id="logConsole" class="log-console"></div>
+        </section>
+      </div>
+
+      <!-- COLUNA DIREITA: Desenho + Predição + Topologia + Curva + Teste Oficial -->
+      <div class="stack">
+        <!-- Desenho & Avaliação -->
+        <section class="armilar-panel gold-accent">
+          <div class="panel-header">
+            <div>
+              <div class="panel-kicker">TESTE INTERATIVO AO VIVO</div>
+              <h2 class="panel-title">Desenhe um Número (0–9)</h2>
+            </div>
+            <span class="tag cyan">Grade 28×28 → 784 entradas</span>
+          </div>
+
+          <div class="draw-predict-grid">
+            <div class="canvas-stage">
+              <div class="draw-frame">
+                <canvas id="drawCanvas" width="252" height="252"></canvas>
+              </div>
+
+              <div class="preview-28-row">
+                <div>
+                  <div class="mono" style="font-size:0.72rem; color:var(--gold-bright);">Entrada 28×28</div>
+                  <div class="muted" style="font-size:0.72rem;">O que a rede enxerga</div>
+                </div>
+                <canvas id="preview28" width="28" height="28"></canvas>
+              </div>
+
+              <label class="checkbox-row">
+                <input id="autoCenterCheck" type="checkbox" checked onchange="evaluateDrawing()" />
+                Auto-centralizar dígito (padrão MNIST)
+              </label>
+
+              <div style="display:flex; gap:10px; width:100%;">
+                <button class="btn btn-primary" style="flex:1;" onclick="evaluateDrawing()">
+                  ✦ Avaliar Número
+                </button>
+                <button class="btn btn-ghost" onclick="clearCanvas()">
+                  Limpar
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="pred-hero">
+                <div id="predDigit" class="pred-digit">?</div>
+                <div>
+                  <div class="panel-kicker">PREVISÃO DA REDE</div>
+                  <div id="predHeadline" style="font-size:1.05rem; font-weight:600; color:var(--text-primary);">
+                    Desenhe um dígito à esquerda
+                  </div>
+                  <div id="predSub" class="mono muted" style="font-size:0.78rem; margin-top:4px;">
+                    Confiança: — · Épocas treinadas: 0
+                  </div>
+                </div>
+              </div>
+
+              <div id="probList" class="prob-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Visualização da Rede & Curva de Aprendizado -->
+        <div class="vis-grid">
+          <section class="armilar-panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-kicker">ATIVAÇÕES EM TEMPO REAL</div>
+                <h2 class="panel-title">Topologia da Rede</h2>
+              </div>
+              <span id="topoBadge" class="tag subtle">784→16→16→10</span>
+            </div>
+            <canvas id="networkCanvas" width="520" height="240"></canvas>
+          </section>
+
+          <section class="armilar-panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-kicker">EVOLUÇÃO DO TREINO</div>
+                <h2 class="panel-title">Acurácia &amp; Loss</h2>
+              </div>
+              <span id="accBadge" class="tag">—</span>
+            </div>
+            <canvas id="chartCanvas" width="400" height="240"></canvas>
+          </section>
+        </div>
+
+        <!-- Teste Oficial no Dataset MNIST -->
+        <section class="armilar-panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-kicker">AVALIAÇÃO EM DADOS REAIS (10.000 IMAGENS)</div>
+              <h2 class="panel-title">Rodada de Teste Oficial MNIST</h2>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <span id="officialAccTag" class="tag subtle">Não avaliado</span>
+              <button id="runTestBtn" class="btn btn-cyan btn-sm" onclick="runOfficialTest()">
+                ⚡ Executar Teste (10k)
+              </button>
+            </div>
+          </div>
+
+          <p class="muted" style="margin:0; font-size:0.84rem;">
+            Avalia a rede atual nas 10.000 imagens de teste do MNIST que ela nunca viu no treino e mostra 12 amostras aleatórias.
+            Clique em qualquer amostra abaixo para ver as ativações da rede nela.
+          </p>
+
+          <div id="samplesGrid" class="samples-grid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Estado da UI
+    // =========================================================================
+    let hiddenLayers = [16, 16];
+    let backendOnline = false;
+    let lastStatus = null;
+    let lastActivations = null; // { hidden_activations, probabilities, layer_sizes }
+    let pollTimer = null;
+
+    // =========================================================================
+    // Construtor de Arquitetura
+    // =========================================================================
+    function calcParams(hLayers) {
+      const sizes = [784, ...hLayers, 10];
+      let total = 0;
+      for (let i = 0; i < sizes.length - 1; i++) {
+        total += sizes[i] * sizes[i + 1] + sizes[i + 1];
+      }
+      return total;
+    }
+
+    function renderArchitectureBuilder() {
+      const container = document.getElementById("archFlow");
+      container.innerHTML = "";
+
+      const inputNode = document.createElement("div");
+      inputNode.className = "layer-node fixed";
+      inputNode.textContent = "784";
+      inputNode.title = "Camada de entrada fixa (28×28 pixels)";
+      container.appendChild(inputNode);
+
+      hiddenLayers.forEach((neurons, idx) => {
+        const arrow = document.createElement("span");
+        arrow.className = "arch-arrow";
+        arrow.textContent = "→";
+        container.appendChild(arrow);
+
+        const node = document.createElement("div");
+        node.className = "layer-node hidden";
+
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.min = 2;
+        inp.max = 512;
+        inp.value = neurons;
+        inp.title = `Neurônios da camada oculta ${idx + 1}`;
+        inp.addEventListener("change", () => {
+          const v = Math.max(2, Math.min(512, parseInt(inp.value, 10) || 16));
+          hiddenLayers[idx] = v;
+          inp.value = v;
+          updateArchMeta();
+          drawNetworkTopology();
+        });
+        node.appendChild(inp);
+
+        if (hiddenLayers.length > 1) {
+          const rm = document.createElement("button");
+          rm.className = "layer-remove-btn";
+          rm.textContent = "×";
+          rm.title = "Remover camada";
+          rm.onclick = () => {
+            hiddenLayers.splice(idx, 1);
+            renderArchitectureBuilder();
+          };
+          node.appendChild(rm);
+        }
+
+        container.appendChild(node);
+      });
+
+      const arrowOut = document.createElement("span");
+      arrowOut.className = "arch-arrow";
+      arrowOut.textContent = "→";
+      container.appendChild(arrowOut);
+
+      const outNode = document.createElement("div");
+      outNode.className = "layer-node fixed";
+      outNode.textContent = "10";
+      outNode.title = "Camada de saída fixa (dígitos 0 a 9)";
+      container.appendChild(outNode);
+
+      document.getElementById("addLayerBtn").disabled = hiddenLayers.length >= 6;
+      updateArchMeta();
+      drawNetworkTopology();
+    }
+
+    function updateArchMeta() {
+      const sizes = [784, ...hiddenLayers, 10];
+      const str = sizes.join(" → ");
+      document.getElementById("archSummaryText").textContent = str;
+      document.getElementById("topoBadge").textContent = sizes.join("→");
+      document.getElementById("paramCountTag").textContent =
+        calcParams(hiddenLayers).toLocaleString("pt-BR") + " params";
+    }
+
+    function addHiddenLayer() {
+      if (hiddenLayers.length >= 6) return;
+      hiddenLayers.push(16);
+      renderArchitectureBuilder();
+    }
+
+    function applyPreset(layers) {
+      hiddenLayers = [...layers];
+      renderArchitectureBuilder();
+    }
+
+    // =========================================================================
+    // Barras de Probabilidade (0-9)
+    // =========================================================================
+    function initProbBars() {
+      const container = document.getElementById("probList");
+      container.innerHTML = "";
+      for (let d = 0; d < 10; d++) {
+        const row = document.createElement("div");
+        row.className = "prob-row";
+        row.id = `prob-row-${d}`;
+        row.innerHTML = `
+          <span class="prob-digit">${d}</span>
+          <div class="prob-bar-bg"><div class="prob-bar-fill" id="prob-fill-${d}"></div></div>
+          <span class="prob-pct" id="prob-pct-${d}">0.0%</span>
+        `;
+        container.appendChild(row);
+      }
+    }
+
+    function updateProbBars(probs, winner) {
+      for (let d = 0; d < 10; d++) {
+        const pct = ((probs[d] || 0) * 100);
+        const row = document.getElementById(`prob-row-${d}`);
+        const fill = document.getElementById(`prob-fill-${d}`);
+        const txt = document.getElementById(`prob-pct-${d}`);
+        row.classList.toggle("winner", d === winner);
+        fill.style.width = `${pct.toFixed(1)}%`;
+        txt.textContent = `${pct.toFixed(1)}%`;
+      }
+    }
+
+    // =========================================================================
+    // Canvas de Desenho 28x28
+    // =========================================================================
+    const drawCanvas = document.getElementById("drawCanvas");
+    const drawCtx = drawCanvas.getContext("2d", { willReadFrequently: true });
+    const preview28 = document.getElementById("preview28");
+    const previewCtx = preview28.getContext("2d", { willReadFrequently: true });
+
+    let isDrawing = false;
+    let hasInk = false;
+    let lastPt = null;
+
+    function clearCanvas() {
+      drawCtx.fillStyle = "#000000";
+      drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+      previewCtx.fillStyle = "#000000";
+      previewCtx.fillRect(0, 0, 28, 28);
+      hasInk = false;
+      document.getElementById("predDigit").textContent = "?";
+      document.getElementById("predHeadline").textContent = "Desenhe um dígito à esquerda";
+      updateProbBars(new Array(10).fill(0), -1);
+      lastActivations = null;
+      drawNetworkTopology();
+    }
+
+    function getCanvasPoint(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * drawCanvas.width,
+        y: ((clientY - rect.top) / rect.height) * drawCanvas.height,
+      };
+    }
+
+    function startStroke(e) {
+      e.preventDefault();
+      isDrawing = true;
+      hasInk = true;
+      lastPt = getCanvasPoint(e);
+      drawDot(lastPt.x, lastPt.y);
+    }
+
+    function moveStroke(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pt = getCanvasPoint(e);
+      drawCtx.strokeStyle = "#ffffff";
+      drawCtx.lineWidth = 18;
+      drawCtx.lineCap = "round";
+      drawCtx.lineJoin = "round";
+      drawCtx.beginPath();
+      drawCtx.moveTo(lastPt.x, lastPt.y);
+      drawCtx.lineTo(pt.x, pt.y);
+      drawCtx.stroke();
+      lastPt = pt;
+      update28PreviewFromCanvas();
+    }
+
+    function endStroke() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      lastPt = null;
+      update28PreviewFromCanvas();
+      if (backendOnline && hasInk) {
+        evaluateDrawing();
+      }
+    }
+
+    function drawDot(x, y) {
+      drawCtx.fillStyle = "#ffffff";
+      drawCtx.beginPath();
+      drawCtx.arc(x, y, 9, 0, Math.PI * 2);
+      drawCtx.fill();
+      update28PreviewFromCanvas();
+    }
+
+    drawCanvas.addEventListener("mousedown", startStroke);
+    drawCanvas.addEventListener("mousemove", moveStroke);
+    window.addEventListener("mouseup", endStroke);
+
+    drawCanvas.addEventListener("touchstart", startStroke, { passive: false });
+    drawCanvas.addEventListener("touchmove", moveStroke, { passive: false });
+    window.addEventListener("touchend", endStroke);
+
+    function update28PreviewFromCanvas() {
+      previewCtx.fillStyle = "#000000";
+      previewCtx.fillRect(0, 0, 28, 28);
+      previewCtx.drawImage(drawCanvas, 0, 0, 28, 28);
+    }
+
+    function getPixels784() {
+      update28PreviewFromCanvas();
+      const imgData = previewCtx.getImageData(0, 0, 28, 28).data;
+      const pixels = new Array(784);
+      for (let i = 0; i < 784; i++) {
+        pixels[i] = Number((imgData[i * 4] / 255).toFixed(4));
+      }
+      return pixels;
+    }
+
+    function renderPixelsToCanvas(canvas, pixels) {
+      const ctx = canvas.getContext("2d");
+      const img = ctx.createImageData(28, 28);
+      for (let i = 0; i < 784; i++) {
+        const v = Math.max(0, Math.min(255, Math.round(pixels[i] * 255)));
+        img.data[i * 4] = v;
+        img.data[i * 4 + 1] = v;
+        img.data[i * 4 + 2] = v;
+        img.data[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // =========================================================================
+    // Chamadas à API Python
+    // =========================================================================
+    async function apiPost(path, body = {}) {
+      const resp = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await resp.json();
+      if (!resp.ok || data.ok === false) {
+        throw new Error(data.error || "Erro na requisição");
+      }
+      return data;
+    }
+
+    async function startTraining(reset) {
+      if (!backendOnline) {
+        alert("Conecte a engine Python rodando: python server.py");
+        return;
+      }
+      try {
+        await apiPost("/api/mnist/train", {
+          hidden_layers: hiddenLayers,
+          activation: document.getElementById("actSelect").value,
+          epochs: parseInt(document.getElementById("epochsInput").value, 10) || 6,
+          learning_rate: parseFloat(document.getElementById("lrInput").value) || 0.15,
+          batch_size: parseInt(document.getElementById("batchInput").value, 10) || 64,
+          reset: reset,
+        });
+        await pollStatus();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function resetOnly() {
+      if (!backendOnline) return;
+      try {
+        await apiPost("/api/mnist/configure", {
+          hidden_layers: hiddenLayers,
+          activation: document.getElementById("actSelect").value,
+        });
+        lastActivations = null;
+        document.getElementById("samplesGrid").innerHTML = "";
+        document.getElementById("officialAccTag").textContent = "Não avaliado";
+        await pollStatus();
+        drawNetworkTopology();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function stopTraining() {
+      if (!backendOnline) return;
+      try {
+        await apiPost("/api/mnist/stop");
+        await pollStatus();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function evaluateDrawing(customPixels = null, forceAutoCenter = null) {
+      if (!backendOnline) return;
+      const pixels = customPixels || getPixels784();
+      const autoCenter =
+        forceAutoCenter !== null
+          ? forceAutoCenter
+          : document.getElementById("autoCenterCheck").checked;
+      try {
+        const res = await apiPost("/api/mnist/predict", {
+          pixels,
+          auto_center: autoCenter,
+        });
+
+        renderPixelsToCanvas(preview28, res.processed_input);
+        document.getElementById("predDigit").textContent = res.prediction;
+        document.getElementById("predHeadline").textContent =
+          `Dígito identificado: ${res.prediction}`;
+        const trainedEp = lastStatus?.model?.trained_epochs ?? 0;
+        document.getElementById("predSub").textContent =
+          `Confiança: ${(res.confidence * 100).toFixed(1)}% · Épocas treinadas: ${trainedEp}`;
+
+        updateProbBars(res.probabilities, res.prediction);
+        lastActivations = res;
+        drawNetworkTopology();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function runOfficialTest() {
+      if (!backendOnline) return;
+      const btn = document.getElementById("runTestBtn");
+      btn.disabled = true;
+      btn.textContent = "Avaliando 10k...";
+      try {
+        const res = await apiPost("/api/mnist/test", { sample_count: 12 });
+        document.getElementById("officialAccTag").textContent =
+          `${res.test_acc.toFixed(2)}% em ${res.test_size.toLocaleString("pt-BR")}`;
+
+        const grid = document.getElementById("samplesGrid");
+        grid.innerHTML = "";
+        res.samples.forEach((s) => {
+          const card = document.createElement("div");
+          card.className = "sample-card " + (s.correct ? "ok" : "err");
+          card.title = "Clique para inspecionar esta imagem na rede";
+
+          const c = document.createElement("canvas");
+          c.width = 28;
+          c.height = 28;
+          renderPixelsToCanvas(c, s.pixels);
+          card.appendChild(c);
+
+          const meta = document.createElement("div");
+          meta.className = "sample-meta";
+          meta.innerHTML = `Real: ${s.label}<br>Pred: <strong>${s.prediction}</strong>`;
+          card.appendChild(meta);
+
+          card.onclick = () => {
+            // Mostra a amostra no canvas principal e inspeciona
+            const tmp = document.createElement("canvas");
+            tmp.width = 28;
+            tmp.height = 28;
+            renderPixelsToCanvas(tmp, s.pixels);
+            drawCtx.imageSmoothingEnabled = false;
+            drawCtx.drawImage(tmp, 0, 0, drawCanvas.width, drawCanvas.height);
+            drawCtx.imageSmoothingEnabled = true;
+            hasInk = true;
+            evaluateDrawing(s.pixels, false);
+          };
+
+          grid.appendChild(card);
+        });
+        await pollStatus();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ Executar Teste (10k)";
+      }
+    }
+
+    // =========================================================================
+    // Polling de Status & Renderização de Gráficos
+    // =========================================================================
+    async function pollStatus() {
+      const pill = document.getElementById("statusPill");
+      const pillText = document.getElementById("statusPillText");
+      const banner = document.getElementById("offlineBanner");
+
+      try {
+        const resp = await fetch("/api/mnist/status", { cache: "no-store" });
+        if (!resp.ok) throw new Error("offline");
+        const data = await resp.json();
+        backendOnline = true;
+        lastStatus = data;
+        banner.classList.remove("visible");
+
+        const busy = data.status === "training" || data.status === "downloading";
+        pill.className = "status-pill " + (busy ? "busy" : "online");
+        pillText.textContent =
+          data.status === "downloading"
+            ? "BAIXANDO MNIST..."
+            : data.status === "training"
+              ? `TREINANDO (${data.current_run_epoch}/${data.target_epochs})`
+              : "ENGINE PYTHON: PRONTA";
+
+        document.getElementById("trainBtn").disabled = busy;
+        document.getElementById("restartBtn").disabled = busy;
+        document.getElementById("resetOnlyBtn").disabled = busy;
+        document.getElementById("stopBtn").disabled = data.status !== "training";
+
+        document.getElementById("datasetTag").textContent = data.dataset_loaded
+          ? "MNIST: 70k carregadas"
+          : data.dataset_downloaded
+            ? "MNIST: baixado"
+            : "MNIST: será baixado";
+
+        // Barra de progresso
+        const pct =
+          data.target_epochs > 0
+            ? Math.min(100, Math.round((data.current_run_epoch / data.target_epochs) * 100))
+            : data.model.trained_epochs > 0
+              ? 100
+              : 0;
+        document.getElementById("progressLabel").textContent = data.message;
+        document.getElementById("progressPct").textContent = `${pct}%`;
+        document.getElementById("progressFill").style.width = `${pct}%`;
+
+        // Logs
+        const logEl = document.getElementById("logConsole");
+        const atBottom = logEl.scrollHeight - logEl.scrollTop <= logEl.clientHeight + 24;
+        logEl.innerHTML = data.logs.map((l) => `<div>${escapeHtml(l)}</div>`).join("");
+        if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+
+        // Gráfico
+        const hist = data.model.history || [];
+        if (hist.length > 0) {
+          const last = hist[hist.length - 1];
+          document.getElementById("accBadge").textContent =
+            `${last.test_acc.toFixed(2)}% (época ${last.epoch})`;
+        } else {
+          document.getElementById("accBadge").textContent = "0 épocas";
+        }
+        drawHistoryChart(hist);
+      } catch (err) {
+        backendOnline = false;
+        pill.className = "status-pill offline";
+        pillText.textContent = "ENGINE OFFLINE";
+        banner.classList.add("visible");
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // =========================================================================
+    // Visualizador da Topologia da Rede Neural (Estilo 3b1b + Armilar)
+    // =========================================================================
+    function drawNetworkTopology() {
+      const canvas = document.getElementById("networkCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const sizes =
+        lastActivations && lastActivations.layer_sizes
+          ? lastActivations.layer_sizes
+          : [784, ...hiddenLayers, 10];
+
+      const numLayers = sizes.length;
+      const padX = 52;
+      const padY = 28;
+      const stepX = (W - padX * 2) / Math.max(1, numLayers - 1);
+
+      // Posições visuais dos nós (limita exibição visual a 16 por camada)
+      const layerCoords = sizes.map((count, lIdx) => {
+        const displayCount = lIdx === 0 ? 12 : Math.min(count, 16);
+        const x = padX + lIdx * stepX;
+        const usableH = H - padY * 2 - 16;
+        const nodes = [];
+        for (let i = 0; i < displayCount; i++) {
+          const y =
+            displayCount === 1
+              ? padY + usableH / 2
+              : padY + (i / (displayCount - 1)) * usableH;
+          nodes.push({ x, y });
+        }
+        return { x, count, displayCount, nodes };
+      });
+
+      // Sinapses (conexões sutis)
+      ctx.lineWidth = 0.65;
+      for (let l = 0; l < numLayers - 1; l++) {
+        const aNodes = layerCoords[l].nodes;
+        const bNodes = layerCoords[l + 1].nodes;
+        for (let i = 0; i < aNodes.length; i++) {
+          for (let j = 0; j < bNodes.length; j++) {
+            ctx.strokeStyle = "rgba(212, 168, 83, 0.08)";
+            ctx.beginPath();
+            ctx.moveTo(aNodes[i].x, aNodes[i].y);
+            ctx.lineTo(bNodes[j].x, bNodes[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Neurônios com ativações reais quando disponíveis
+      layerCoords.forEach((layer, lIdx) => {
+        const isInput = lIdx === 0;
+        const isOutput = lIdx === numLayers - 1;
+        const radius = isOutput ? 6.5 : isInput ? 4.5 : 5;
+
+        layer.nodes.forEach((pt, nIdx) => {
+          let act = 0.12;
+          if (lastActivations) {
+            if (isOutput && lastActivations.probabilities) {
+              act = lastActivations.probabilities[nIdx] || 0;
+            } else if (!isInput && lastActivations.hidden_activations) {
+              const hArr = lastActivations.hidden_activations[lIdx - 1];
+              if (hArr && hArr.length > 0) {
+                const mappedIdx = Math.floor((nIdx / layer.displayCount) * hArr.length);
+                act = hArr[mappedIdx] || 0;
+              }
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+
+          if (isOutput) {
+            const alpha = Math.max(0.15, act);
+            ctx.fillStyle = `rgba(94, 234, 212, ${alpha.toFixed(2)})`;
+            ctx.strokeStyle = act > 0.35 ? "#5eead4" : "rgba(94, 234, 212, 0.4)";
+          } else if (isInput) {
+            ctx.fillStyle = "rgba(212, 168, 83, 0.32)";
+            ctx.strokeStyle = "rgba(212, 168, 83, 0.6)";
+          } else {
+            const alpha = Math.max(0.12, act);
+            ctx.fillStyle = `rgba(243, 210, 133, ${alpha.toFixed(2)})`;
+            ctx.strokeStyle = act > 0.4 ? "#f3d285" : "rgba(212, 168, 83, 0.4)";
+          }
+          ctx.lineWidth = 1.1;
+          ctx.fill();
+          ctx.stroke();
+
+          if (isOutput) {
+            ctx.fillStyle = act > 0.35 ? "#f3d285" : "#8b95a7";
+            ctx.font = "10px 'JetBrains Mono', monospace";
+            ctx.textAlign = "left";
+            ctx.fillText(String(nIdx), pt.x + 11, pt.y + 3.5);
+          }
+        });
+
+        // Rótulo da camada embaixo
+        ctx.fillStyle = "#9aa4b5";
+        ctx.font = "11px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(String(layer.count), layer.x, H - 8);
+      });
+    }
+
+    // =========================================================================
+    // Gráfico de Acurácia e Loss
+    // =========================================================================
+    function drawHistoryChart(history) {
+      const canvas = document.getElementById("chartCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = { top: 22, right: 20, bottom: 28, left: 38 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      // Grade horizontal
+      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (i / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#657085";
+        ctx.font = "10px 'JetBrains Mono', monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(`${100 - i * 25}%`, pad.left - 6, y + 3);
+      }
+
+      if (!history || history.length === 0) {
+        ctx.fillStyle = "#657085";
+        ctx.font = "12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("Treine a rede para ver a curva", W / 2, H / 2);
+        return;
+      }
+
+      const maxLoss = Math.max(1.0, ...history.map((h) => h.train_loss));
+
+      // Linha de Loss (dourado tracejado)
+      ctx.strokeStyle = "rgba(212, 168, 83, 0.75)";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      history.forEach((h, i) => {
+        const x =
+          history.length === 1
+            ? pad.left + plotW / 2
+            : pad.left + (i / (history.length - 1)) * plotW;
+        const y = pad.top + (1 - Math.min(1, h.train_loss / maxLoss)) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Linha de Acurácia (ciano sólido)
+      ctx.strokeStyle = "#5eead4";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      history.forEach((h, i) => {
+        const x =
+          history.length === 1
+            ? pad.left + plotW / 2
+            : pad.left + (i / (history.length - 1)) * plotW;
+        const y = pad.top + (1 - h.test_acc / 100) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Pontos de Acurácia
+      history.forEach((h, i) => {
+        const x =
+          history.length === 1
+            ? pad.left + plotW / 2
+            : pad.left + (i / (history.length - 1)) * plotW;
+        const y = pad.top + (1 - h.test_acc / 100) * plotH;
+        ctx.fillStyle = "#5eead4";
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Legenda
+      ctx.font = "10px 'JetBrains Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#5eead4";
+      ctx.fillText("● Acurácia (%)", pad.left + 6, 13);
+      ctx.fillStyle = "#d4a853";
+      ctx.fillText("--- Loss", pad.left + 112, 13);
+    }
+
+    // =========================================================================
+    // Inicialização
+    // =========================================================================
+    initProbBars();
+    clearCanvas();
+    renderArchitectureBuilder();
+    drawHistoryChart([]);
+    pollStatus();
+    pollTimer = setInterval(pollStatus, 1000);
+  </script>
+</body>
+</html>

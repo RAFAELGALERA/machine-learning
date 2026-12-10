@@ -21,12 +21,35 @@ Inspirado no exemplo clássico da série do 3Blue1Brown:
 4. **Gradiente Descendente e Backpropagation** — ajustar os pesos e vieses automaticamente.
 5. **Treinar e testar a rede** — avaliar a acurácia em imagens que a rede nunca viu.
 
+## Como Executar o Laboratório Interativo (Armilar ML Lab)
+
+```bash
+python server.py
+```
+
+Depois abra no navegador:
+- **Hub principal:** `http://127.0.0.1:8000/index.html`
+- **Estúdio MNIST (3b1b):** `http://127.0.0.1:8000/01-mnist-3b1b/index.html`
+
+No estúdio você pode:
+- Alterar a arquitetura da rede livremente (ex: `784 → 16 → 16 → 10`, `784 → 24 → 18 → 10`, etc.)
+- Baixar automaticamente o dataset público MNIST (70.000 imagens 28×28) e treinar de verdade em NumPy
+- Resetar e rodar tudo de novo com 1 clique
+- Executar a rodada de teste oficial nas 10.000 imagens de teste
+- Desenhar seus próprios dígitos na tela e ver os neurônios ativando em tempo real
+
 ## Estrutura do Projeto
 
 ```text
 machine-learning/
+├── index.html            # Hub Armilar ML Lab (aponta para todos os projetos)
+├── server.py             # Servidor local + API Python/NumPy para treino e inferência
+├── assets/
+│   └── armilar.css       # Design system inspirado no Armilar (Life OS)
+├── 01-mnist-3b1b/
+│   ├── index.html        # Estúdio interativo da rede neural MNIST 28×28
+│   └── mnist_net.py      # Rede neural do zero em NumPy + download/loader do MNIST
 ├── README.md
 ├── .gitignore
-├── requirements.txt
-└── 01-mnist-3b1b/        # (em breve) Rede neural do zero para o MNIST
+└── requirements.txt
 ```
